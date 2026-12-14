@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>单笔业务成本核算 1.00版 · 一般纳税人</title>
+    <style>
+        :root {
+            --bg: #f4f6f8;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --line: #e5e7eb;
+            --line-strong: #d1d5db;
+            --text: #111827;
+            --text-2: #4b5563;
+            --text-3: #6b7280;
+            --brand: #2563eb;
+            --brand-soft: #eff6ff;
+            --ok: #059669;
+            --ok-soft: #ecfdf5;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --warn: #d97706;
+            --warn-soft: #fffbeb;
+            --violet: #7c3aed;
+            --violet-soft: #f5f3ff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; }
+        
+        .app-container { display: grid; grid-template-columns: 38fr 62fr; gap: 20px; padding: 20px; width: 100%; height: 100%; min-width: 0; }
+        
+        .sidebar {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.06);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            z-index: 10;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px 26px 28px;
+            min-width: 0;
+        }
+        .sidebar h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.2px;
+        }
+        
+        .form-group { border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; background: var(--surface-soft); }
+        .form-group-title { font-size: 14px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; letter-spacing: 0.2px; }
+        .form-group-title > span { display: inline-flex; align-items: center; gap: 6px; }
+        .title-params { color: #1d4ed8; }
+        .title-rev { color: #047857; }
+        .title-cost { color: #b91c1c; }
+        .title-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .taxpayer-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .policy-note { margin-top: 10px; font-size: 11px; line-height: 1.65; color: #94a3b8; }
+        .btn-guide { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; min-width: 72px; }
+        .guide-mask {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 3000;
+            background: rgba(15, 23, 42, 0.45);
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+        .guide-mask.show { display: flex; }
+        .guide-box {
+            width: min(560px, 100%);
+            max-height: min(80vh, 640px);
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .guide-hd {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+        .guide-hd span { font-size: 16px; font-weight: 700; color: var(--text); }
+        .guide-close {
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--line-strong);
+            background: #f8fafc;
+            color: var(--text-2);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .guide-close:hover { background: #eef2f7; color: var(--text); }
+        .guide-body { padding: 14px 18px 18px; overflow-y: auto; font-size: 13px; line-height: 1.7; color: #334155; }
+        .guide-body .p-head { font-weight: 600; color: #1e293b; margin-bottom: 10px; }
+        .guide-body .p-line { margin-top: 8px; }
+        /* 必看说明：使用说明版式 */
+        .guide-box.g-box { width: min(760px, 100%); max-height: min(88vh, 920px); }
+        .g-box .guide-body { font-size: 13.5px; line-height: 1.75; }
+        .g-box .g-h { margin: 18px 0 6px; padding: 6px 10px; font-size: 15px; font-weight: 700; color: #1d4ed8; background: var(--brand-soft); border-left: 4px solid var(--brand); border-radius: 6px; }
+        .g-box .g-h:first-child { margin-top: 0; }
+        .g-box .g-s { margin: 10px 0 4px; font-size: 13.5px; font-weight: 600; color: #047857; }
+        .g-box .g-p { margin-top: 4px; }
+        .g-box .g-li { margin-top: 6px; padding-left: 2px; }
+        .g-box .g-li b { color: #1e293b; }
+        .be-box { width: min(480px, 100%); }
+        .be-box .be-row { font-size: 14px; color: #334155; margin-top: 8px; }
+        .be-box .be-row b { color: #059669; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .be-box .be-sub { font-size: 12px; color: #64748b; margin-top: 6px; line-height: 1.6; }
+        .be-box .be-row b.neg { color: var(--danger); }
+
+        /* ===== 营业成本标题行按钮区 ===== */
+        .title-cost { flex-wrap: wrap; row-gap: 8px; column-gap: 6px; }
+        .title-cost > span { flex: 0 0 auto; white-space: nowrap; }
+        .title-cost .title-actions { flex: 0 0 auto; width: auto; margin-left: auto; justify-content: flex-end; flex-wrap: nowrap; }
+        .title-cost .title-actions .btn-toggle { padding: 5px 10px; font-size: 13px; }
+
+        /* ===== 客户报点弹窗 ===== */
+        .guide-box.qp-box { width: min(720px, 100%); }
+        .qp-box .guide-body { padding: 16px 18px 18px; }
+        .qp-box, .qp-box b, .qp-box small { font-variant-numeric: tabular-nums; }
+        .qp-base { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; padding: 8px 12px; font-size: 12px; color: var(--text-3); background: var(--surface-soft); border: 1px solid var(--line); border-radius: 10px; }
+        .qp-base b { font-size: 13px; font-weight: 600; color: var(--text-2); }
+        .qp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .qp-card { min-width: 0; padding: 12px 14px 14px; background: var(--surface-soft); border: 1px solid var(--line); border-top: 3px solid var(--violet); border-radius: 12px; }
+        .qp-card--warn { border-top-color: var(--warn); }
+        .qp-card-hd { display: flex; align-items: center; gap: 8px; }
+        .qp-card-no { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 6px; font-size: 12px; font-weight: 700; background: var(--violet-soft); color: var(--violet); }
+        .qp-card--warn .qp-card-no { background: var(--warn-soft); color: var(--warn); }
+        .qp-card-title { font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--text); }
+        .qp-card-desc { margin-top: 4px; font-size: 12px; line-height: 1.6; color: var(--text-3); }
+        .qp-line { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-strong); }
+        .qp-line-k { flex: 0 0 auto; font-size: 13px; color: var(--text-2); }
+        .qp-line-v { display: flex; align-items: baseline; justify-content: flex-end; flex-wrap: wrap; gap: 0 6px; min-width: 0; text-align: right; }
+        .qp-pts { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -0.3px; white-space: nowrap; color: var(--violet); }
+        .qp-card--warn .qp-pts { color: var(--warn); }
+        .qp-pts.is-ok { color: var(--ok); }
+        .qp-pts.is-neg { color: var(--danger); }
+        .qp-amt { font-size: 12px; font-weight: 400; color: var(--text-3); white-space: nowrap; }
+        .qp-sum { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-top: 12px; padding: 12px 14px; background: var(--ok-soft); border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 12px; }
+        .qp-sum-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; min-width: 0; }
+        .qp-sum-k { font-size: 13px; font-weight: 600; color: var(--text); }
+        .qp-sum-pts { font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -0.4px; white-space: nowrap; color: var(--ok); }
+        .qp-sum-pnl { margin-left: auto; padding: 4px 12px; font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--text-2); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; }
+        .qp-sum.is-neg { background: var(--danger-soft); border-left-color: var(--danger); }
+        .qp-sum.is-neg .qp-sum-pts, .qp-sum.is-neg .qp-sum-pnl { color: var(--danger); }
+        .qp-sum.is-ok .qp-sum-pnl { color: var(--ok); }
+        .qp-sum.is-flat { background: var(--surface-soft); border-left-color: var(--text-3); }
+        .qp-sum.is-flat .qp-sum-pts { color: var(--text-2); }
+        .qp-foot { margin-top: 10px; font-size: 12px; line-height: 1.6; color: var(--text-3); }
+        @media (max-width: 760px) { .qp-grid { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 480px) { .qp-pts { font-size: 24px; } .qp-sum-pts { font-size: 28px; } .qp-sum-pnl { margin-left: 0; } }
+        .taxpayer-bar .gs-label { margin-right: 2px; }
+        #appTip {
+            position: fixed;
+            z-index: 2000;
+            max-width: min(280px, calc(100vw - 16px));
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #1e3a5f;
+            background: #eef4ff;
+            border: 1px solid #bfdbfe;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+        
+        .grid-settings {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            column-gap: 12px;
+            row-gap: 10px;
+            align-items: center;
+        }
+        .gs-item {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: center;
+            column-gap: 8px;
+            min-width: 0;
+        }
+        .gs-item.is-hidden { display: none !important; }
+        .gs-ctl select { width: 72px; padding: 6px 4px; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 14px; font-weight: 700; text-align: center; color: var(--text); background: var(--surface); cursor: pointer; }
+        .gs-label { font-size: 12px; color: var(--text); font-weight: 600; min-width: 0; line-height: 1.3; }
+        .gs-ctl { display: flex; align-items: center; gap: 4px; }
+        .gs-ctl input[type="number"] { width: 72px; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 14px; text-align: center; font-weight: 700; color: var(--text); background: var(--surface); }
+        .gs-ctl input:focus, .list-row input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+        .pct-field { display: inline-flex; align-items: center; gap: 4px; }
+        .pct-mark { font-size: 13px; font-weight: 600; color: var(--text-3); min-width: 16px; }
+        .row-value, .tax-chip .v, .be-box .be-row b, .result-item .number { font-variant-numeric: tabular-nums; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+        
+        .highlight-linked { background-color: var(--ok-soft) !important; border-color: #a7f3d0 !important; color: #047857 !important; }
+        .tone-qty { background: #eff6ff !important; border-color: #bfdbfe !important; color: #1d4ed8 !important; }
+        .tone-sur { background: #fffbeb !important; border-color: #fde68a !important; color: #b45309 !important; }
+        .tone-inc { background: #f5f3ff !important; border-color: #ddd6fe !important; color: #6d28d9 !important; }
+        .tone-stamp { background: #fff1f2 !important; border-color: #fecdd3 !important; color: #be123c !important; }
+
+        .list-head { display: flex; align-items: center; gap: 6px; padding: 0 8px 6px; font-size: 12px; color: var(--text-3); font-weight: 600; }
+        .list-head .col-name { width: 100px; }
+        .list-head .col-amt { width: 64px; text-align: center; }
+        .list-head .col-rate { width: 86px; text-align: center; }
+        .list-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; background: var(--surface); padding: 8px; border-radius: 10px; border: 1px solid var(--line); flex-wrap: nowrap; }
+        .list-row input.name-input { width: 100px; min-width: 100px; flex: 0 0 auto; padding: 6px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--text); }
+        .list-row input.num-input { width: 64px; flex: 0 0 64px; padding: 6px; border: 1px solid var(--line-strong); border-radius: 6px; text-align: center; background: var(--surface); color: var(--text); }
+        .list-row .pct-field { flex: 0 0 auto; }
+        .list-row .pct-field input { width: 64px; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 6px; text-align: center; font-weight: 600; background: var(--surface); color: var(--text); }
+        
+        .btn-toggle { padding: 6px 8px; border-radius: 8px; border: 1px solid transparent; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.15s ease; display: inline-flex; align-items: center; justify-content: center; min-width: 52px; white-space: nowrap; }
+        .btn-gray { background: #f3f4f6; color: var(--text-2); border-color: var(--line); }
+        .btn-green { background: var(--ok-soft); color: var(--ok); border-color: #a7f3d0; }
+        .btn-blue { background: var(--brand-soft); color: var(--brand); border-color: #bfdbfe; }
+        .btn-red { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+        .btn-purple { background: var(--violet-soft); color: var(--violet); border-color: #ddd6fe; }
+        .btn-stamp { background: var(--warn-soft); color: var(--warn); border-color: #fde68a; min-width: 52px; }
+        .btn-toggle:hover { filter: brightness(0.97); }
+        .btn-add { width: 100%; padding: 10px; border: 1px dashed var(--line-strong); background: transparent; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--text-3); cursor: pointer; margin-top: 5px; }
+        .btn-add:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+        .btn-del { background: transparent; border: none; font-size: 16px; color: #c4c9d2; cursor: pointer; padding: 4px; }
+        .btn-del:hover { color: var(--danger); }
+
+        /* 右侧报表区：与左侧同一套卡片 */
+        .report-view { padding: 0; overflow: hidden; background: transparent; display: flex; min-width: 0; height: 100%; }
+        .card { max-width: none; width: 100%; min-width: 0; height: 100%; background: var(--surface); border-radius: 20px; box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.06); border: 1px solid var(--line); padding: 24px 26px 28px; overflow-x: hidden; overflow-y: auto; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 18px; border-bottom: 1px solid var(--line); padding-bottom: 14px; gap: 8px; }
+        .card-header h2 { font-size: 20px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 12px; letter-spacing: -0.2px; min-width: 0; }
+        .order-badge { background: var(--surface-soft); padding: 6px 14px; border-radius: 999px; font-size: 13px; color: var(--text-2); font-weight: 500; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border: 1px solid var(--line); }
+        .order-badge .tag { background: var(--surface); padding: 2px 10px; border-radius: 999px; font-weight: 500; color: var(--text-2); border: 1px solid var(--line); }
+        .split-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 10px 0 20px; min-width: 0; }
+
+        .strip-block { margin: 0 0 14px; min-width: 0; }
+        .strip-head { font-size: 12px; font-weight: 600; color: var(--text-3); margin-bottom: 6px; letter-spacing: 0.2px; }
+        .tax-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-width: 0;
+        }
+        .tax-chip {
+            background: var(--warn-soft);
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 10px 12px;
+            min-width: 0;
+            flex: 1 1 170px;
+            display: flex;
+            flex-direction: column;
+            overflow-x: clip;
+        }
+        .tax-chip .v, .tax-chip .line:not(.is-fig) .num { white-space: nowrap; }
+        .tax-chip.base { background: var(--ok-soft); border-color: #a7f3d0; }
+        .tax-chip.base.cost { background: var(--danger-soft); border-color: #fecaca; }
+        .tax-chip .k { font-size: 12px; color: #92400e; font-weight: 600; letter-spacing: 0.2px; }
+        .tax-chip.base .k { color: var(--ok); }
+        .tax-chip.base.cost .k { color: var(--danger); }
+        .tax-chip .lines { margin: 6px 0 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .tax-chip[data-tip], .panel [data-tip], .result-area [data-tip], .footnote [data-tip] { cursor: help; }
+        .tax-chip .d-num { font-size: 12px; color: var(--text-2); font-weight: 500; margin-top: 6px; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: normal; overflow-wrap: break-word; word-break: break-word; min-width: 0; max-width: 100%; }
+        .tax-chip .line { display: flex; flex-direction: row; justify-content: space-between; align-items: baseline; gap: 8px; min-width: 0; }
+        .tax-chip .line.is-fig { flex-direction: column; align-items: stretch; gap: 2px; }
+        .tax-chip .line .nm { font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; }
+        .tax-chip .line.is-fig .nm { white-space: normal; overflow: visible; text-overflow: unset; }
+        .tax-chip .line .num { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; text-align: right; flex: 1 1 auto; min-width: 0; line-height: 1.5; overflow-wrap: break-word; word-break: break-word; }
+        .tax-chip .line.is-fig .num { text-align: left; flex: 0 1 auto; width: 100%; white-space: normal; overflow-wrap: break-word; word-break: break-word; }
+        .tax-chip .v {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--warn);
+            font-variant-numeric: tabular-nums;
+            margin-top: auto;
+            padding-top: 10px;
+            text-align: right;
+            align-self: stretch;
+        }
+        .tax-chip.base .v { color: var(--ok); }
+        .tax-chip.base.cost .v { color: var(--danger); }
+        .tax-chip .v.neg { color: var(--warn); }
+        .panel { background: var(--surface-soft); border-radius: 16px; padding: 16px 16px 18px; border: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+        .panel-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 10px; flex-shrink: 0; color: var(--text); }
+        .panel-title .badge { font-size: 12px; background: var(--surface); padding: 2px 10px; border-radius: 999px; font-weight: 500; color: var(--text-2); border: 1px solid var(--line); }
+        .panel-assume { font-size: 11px; font-weight: 400; color: #94a3b8; line-height: 1.55; margin: -2px 0 10px; }
+        .panel-cash .panel-title { color: #1e3a8a; } .panel-tax .panel-title { color: #92400e; }
+        
+        .block-positive { background: var(--ok-soft); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; border-left: 3px solid var(--ok); }
+        .block-positive .block-label { font-size: 13px; font-weight: 600; color: #047857; margin-bottom: 4px; }
+        .block-negative { background: var(--danger-soft); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; border-left: 3px solid var(--danger); }
+        .block-negative .block-label { font-size: 13px; font-weight: 600; color: #b91c1c; margin-bottom: 4px; }
+        .block-tax { background: var(--warn-soft); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; border-left: 3px solid var(--warn); }
+        .block-tax .block-label { font-size: 13px; font-weight: 600; color: #b45309; margin-bottom: 4px; }
+        
+        .block-result { background: var(--brand-soft); border-radius: 12px; padding: 10px 14px; border-left: 3px solid var(--brand); margin-top: auto; }
+        .block-result .block-label { font-size: 13px; font-weight: 600; color: #1d4ed8; margin-bottom: 4px; }
+        
+        .row-item { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13.5px; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.04); gap: 6px; min-width: 0; }
+        .split-panel .row-item { flex-wrap: wrap; }
+        .split-panel .row-label { flex: 0 0 auto; white-space: nowrap; }
+        .split-panel .row-detail { flex: 1 1 140px; }
+        .split-panel .row-value { margin-left: auto; }
+        .footnote span { flex: 0 1 auto; white-space: nowrap; }
+        @media (max-width: 1300px) {
+            .list-row { flex-wrap: wrap; }
+        }
+        .row-item:last-of-type { border-bottom: none; }
+        .row-label { color: var(--text-2); font-weight: 400; font-size: 13.5px; flex: 0 1 auto; min-width: 0; }
+        .row-detail { color: var(--text-3); font-size: 12px; font-weight: 400; flex: 1 1 auto; text-align: center; padding: 0 6px; display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.4; min-width: 0; overflow-wrap: break-word; word-break: break-word; }
+        .f-cn, .f-num { font-size: 12px; font-weight: 400; max-width: 100%; line-height: 1.4; }
+        .f-cn { color: var(--text-3); }
+        .f-num { color: var(--text-2); font-variant-numeric: tabular-nums; overflow-wrap: break-word; word-break: break-word; }
+        .row-value { font-weight: 400; font-size: 13.5px; font-variant-numeric: tabular-nums; flex: 0 0 auto; min-width: 70px; text-align: right; color: var(--text-2); }
+        .row-value.big { font-size: 17px; font-weight: 700; }
+        
+        .row-value.positive { color: var(--ok); }
+        .row-value.negative { color: var(--danger) !important; }
+        .row-value.green { color: var(--ok); }
+
+        /* 拆项：左右同一字号、同一颜色 */
+        .row-line, .sub-row { padding-left: 20px; font-size: 13.5px; color: var(--text-2); border-left: 2px solid var(--line); margin-left: 4px; font-weight: 400; }
+        .row-line .row-label, .sub-row .row-label { font-weight: 400; font-size: 13.5px; color: var(--text-2); min-width: 0; }
+        .row-line .row-detail, .sub-row .row-detail { font-size: 12px; }
+        .row-line .row-value, .sub-row .row-value,
+        .row-line .row-value.positive, .sub-row .row-value.positive,
+        .row-line .row-value.negative, .sub-row .row-value.negative,
+        .row-line .row-value.sub-val, .sub-row .row-value.sub-val {
+            color: var(--text-2) !important;
+            font-weight: 400 !important;
+            font-size: 13.5px !important;
+        }
+
+        /* 分项合计：比总合计小一号 */
+        .row-subtotal { font-size: 13.5px; }
+        .row-subtotal .row-label { font-weight: 600; font-size: 13.5px; }
+        .row-subtotal .row-value {
+            font-weight: 600 !important;
+            font-size: 14px !important;
+        }
+        .row-subtotal .row-value.positive { color: var(--ok) !important; }
+        .row-subtotal .row-value.negative { color: var(--danger) !important; }
+        .row-subtotal .row-value.total-tax { color: var(--warn) !important; }
+
+        /* 总项合计：左右同一套 */
+        .row-total { font-size: 14px; }
+        .row-total .row-label { font-weight: 600; font-size: 14px; color: var(--text); }
+        .row-total .row-detail { font-size: 12px; }
+        .row-total .row-value { font-weight: 700 !important; font-size: 15px !important; }
+        .row-total .row-value.positive { color: var(--ok) !important; }
+        .row-total .row-value.negative { color: var(--danger) !important; }
+        .row-total .row-value.total-tax { color: var(--warn) !important; }
+        .row-total .row-value.green { color: var(--ok) !important; }
+        .row-total .row-value.big { font-size: 17px !important; }
+
+        .hl-bold { font-weight: 600; color: var(--text); }
+        .sub-row .row-value.sub-val.is-neg { color: var(--danger) !important; font-weight: 600 !important; }
+        .sub-row .row-value.sub-val.is-pos { color: var(--ok) !important; font-weight: 600 !important; }
+        .row-detail .is-warn { color: var(--danger); }
+
+        .border-top-thin { border-top: 1px solid #dbb8b8; margin: 4px 0 2px; }
+        .border-top-tax { border-top: 1px solid #dbb89e; margin: 4px 0 2px; }
+
+        .result-area { background: var(--brand-soft); border-radius: 14px; padding: 14px 20px; margin: 16px 0 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; border: 1px solid #bfdbfe; }
+        .result-item { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+        .result-item .label { font-size: 14px; color: #1d4ed8; font-weight: 600; }
+        .result-item .number { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -0.2px; }
+        .result-item .number.green { color: var(--ok); }
+        .result-item .number.red { color: var(--danger); }
+        .check-mark { padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+        .check-mark.success { background: var(--ok-soft); color: #047857; border: 1px solid #a7f3d0; }
+        .check-mark.error { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+        
+        .footnote { margin-top: 16px; font-size: 13px; color: var(--text-3); background: var(--surface-soft); padding: 10px 16px; border-radius: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; border: 1px solid var(--line); }
+        .footnote span { font-weight: 500; color: var(--text-2); text-align: center; }
+
+        @media (max-width: 900px) {
+            body { height: auto; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; }
+            .app-container { display: flex; flex-direction: column; height: auto; min-height: 100dvh; gap: 12px; padding: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+            .sidebar {
+                border-right: none;
+                overflow: visible;
+                height: auto;
+                padding: 20px 16px;
+            }
+            .sidebar h1 { font-size: 16px; margin-bottom: 14px; padding-bottom: 12px; flex-wrap: wrap; }
+            .form-group { padding: 12px; }
+            .form-group-title { flex-wrap: wrap; }
+            .title-actions { width: 100%; justify-content: flex-start; }
+            .taxpayer-bar { flex-wrap: wrap; }
+            .grid-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; }
+            .gs-ctl input[type="number"],
+            .list-row input.num-input,
+            .list-row .pct-field input { font-size: 16px; }
+            .list-head { display: none; }
+            .list-row { gap: 6px; flex-wrap: wrap; }
+            .list-row input.name-input {
+                flex: 1 1 100%;
+                width: 100% !important;
+                min-width: 0;
+                font-size: 16px;
+            }
+            .btn-toggle { min-height: 36px; min-width: 48px; padding: 8px 10px; }
+            .btn-add { min-height: 44px; }
+            .report-view { padding: 0; overflow: visible; height: auto; }
+            .card { padding: 20px 16px; border-radius: 20px; height: auto; overflow: visible; }
+            .card-header { gap: 8px; }
+            .card-header h2 { font-size: 16px; line-height: 1.4; }
+            .split-panel { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+            .tax-chip { flex: 1 1 140px; }
+            .row-item { flex-wrap: wrap; align-items: flex-start; }
+            .row-label { min-width: 0; flex: 1 1 auto; }
+            .row-detail { flex: 1 1 100%; order: 3; text-align: left; align-items: flex-start; padding: 2px 0 0; }
+            .row-value { margin-left: auto; }
+            .footnote { margin-left: 0; }
+            .footnote span { margin-left: 0 !important; flex: 1 1 calc(50% - 8px); white-space: normal; }
+            .split-panel .row-detail { flex: 1 1 100%; order: 3; text-align: left; align-items: flex-start; padding: 2px 0 0; }
+            .result-area { padding: 12px 14px; }
+            .result-item .number { font-size: 20px; }
+            .guide-mask { padding: 12px 10px; align-items: flex-end; }
+            .guide-box { width: 100%; max-height: min(88dvh, 720px); border-radius: 16px 16px 0 0; }
+        }
+        @media (max-width: 480px) {
+            .tax-chip { flex: 1 1 100%; }
+            .grid-settings { grid-template-columns: minmax(0, 1fr); }
+            .order-badge { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="sidebar" id="sidebar">
+        <h1 id="pageTitle">⚙️ 单笔业务成本核算 · 一般纳税人</h1>
+        
+        <div class="form-group">
+            <div class="form-group-title title-params">
+                <span>🎛 测算参数</span>
+                <div class="title-actions">
+                    <button class="btn-toggle btn-guide" id="btnGuide" onclick="openGuide(event)">必看说明</button>
+                    <button class="btn-toggle btn-gray" id="btnPlatform" onclick="togglePlatform()" data-tip="开启后，第一项成本自动设为代扣代缴并带出代扣税率；金额栏填承运人净额。关闭后恢复原票种">已关闭 代扣代缴</button>
+                </div>
+            </div>
+            <div class="taxpayer-bar">
+                <span class="gs-label" data-tip="决定能否抵扣进项税额，以及左侧税率为销项税率还是征收率">纳税身份</span>
+                <button class="btn-toggle btn-blue" id="btnTaxGeneral" onclick="setTaxpayer('general')" data-tip="一般纳税人：专用发票、代扣代缴可抵扣进项税额，按销项税率计税">一般纳税人</button>
+                <button class="btn-toggle btn-gray" id="btnTaxSmall" onclick="setTaxpayer('small')" data-tip="小规模纳税人：不得抵扣进项税额，按征收率计税；取得专用发票亦按价税合计计入营业成本">小规模纳税人</button>
+            </div>
+            <div class="grid-settings">
+                <div class="gs-item" data-tip="附加税费率＝城市维护建设税＋教育费附加＋地方教育附加。优惠期默认 6%，对应市区常见合计约 12%（城建税 7%＋教育费附加 3%＋地方教育附加 2%）再减半；非市区城建税为 5% 或 1%、未享受减半时请改本栏。附加税费＝实缴增值税×本税率。">
+                    <span class="gs-label">附加税费</span>
+                    <div class="gs-ctl"><input class="tone-sur" type="number" id="surchargeRate" value="6" step="0.1" oninput="render()"><span class="pct-mark">%</span></div>
+                </div>
+                <div class="gs-item" data-tip="企业所得税税率，按实际税负填写；应纳税所得额为负时不征">
+                    <span class="gs-label">企业所得税率</span>
+                    <div class="gs-ctl"><input class="tone-inc" type="number" id="incomeRate" value="5" step="0.1" oninput="render()"><span class="pct-mark">%</span></div>
+                </div>
+                <div class="gs-item" data-tip="印花税按勾选项目的计税依据合计计征。万分之三填 3，减半填 1.5">
+                    <span class="gs-label">印花税率</span>
+                    <div class="gs-ctl"><input class="tone-stamp" type="number" id="stampRate" value="1.5" step="0.1" oninput="render()"><span class="pct-mark">‱</span></div>
+                </div>
+                <div class="gs-item" data-tip="一般纳税人为销项税率；小规模纳税人为征收率。第一项开票收入的税率随此项联动">
+                    <span class="gs-label" id="lblUpstream">销项税率</span>
+                    <div class="gs-ctl"><input class="highlight-linked" type="number" id="upstreamRate" value="9" step="0.1" oninput="syncUpstreamRate(this.value)"><span class="pct-mark">%</span></div>
+                </div>
+                <div class="gs-item" data-tip="同一套收支按几倍测算，金额和税费均乘以该数量">
+                    <span class="gs-label">业务数量</span>
+                    <div class="gs-ctl"><input class="tone-qty" type="number" id="qty" value="1" min="1" oninput="render()" onblur="clampQty(this)" data-tip="同一套收支按几倍测算，金额和税费均乘以该数量。最小为 1，低于 1 时失焦自动改为 1"></div>
+                </div>
+                <div class="gs-item is-hidden" id="wrapPlatRate" data-tip="代扣代缴税率。成本金额栏请填承运人净额，系统还原为价税合计">
+                    <span class="gs-label">代扣税率</span>
+                    <div class="gs-ctl"><input class="highlight-linked" type="number" id="platRate" value="7.5" step="0.1" oninput="syncPlatRate(this.value)"><span class="pct-mark">%</span></div>
+                </div>
+                <div class="gs-item is-hidden" id="wrapPlatInRate" data-tip="代扣代缴成本可抵扣的进项税率，按实际取得的扣税凭证填写：取得 3% 专用发票选 3%，1% 选 1%，9% 选 9%；没有专用发票等扣税凭证选 0%，此时进项税额为 0，营业成本和印花税计税依据均按含税全额计算">
+                    <span class="gs-label">可抵扣进项税率</span>
+                    <div class="gs-ctl"><select id="platInRate" onchange="render()"><option value="0">0%</option><option value="1">1%</option><option value="3" selected>3%</option><option value="9">9%</option></select></div>
+                </div>
+                <div class="gs-item" data-tip="增值税先交后返：按营业收入（不含税）计算的奖补返还比例。销项 9%、实际承担 7.5% 时填 1.5。填 0 表示无返还，页面结果与无奖补时完全一致。返还额不超过实缴增值税">
+                    <span class="gs-label">增值税奖补</span>
+                    <div class="gs-ctl"><input class="tone-sur" type="number" id="rebateRate" value="0" min="0" step="0.1" oninput="syncRebateRate(this.value)"><span class="pct-mark">%</span></div>
+                </div>
+                <div class="gs-item is-hidden" id="wrapRebateMonths" data-tip="奖补返款到账的周期（月）。只用于提示垫资周期，不折现、不计利息">
+                    <span class="gs-label">返款周期</span>
+                    <div class="gs-ctl"><input class="tone-sur" type="number" id="rebateMonths" value="0" min="0" step="1" oninput="render()"><span class="pct-mark">个月</span></div>
+                </div>
+                <div class="gs-item is-hidden" id="wrapRebateSur" data-tip="附加税费是否随增值税同返。默认关闭：只返还增值税，已缴附加税费不退；开启时按返还的增值税等比例退还附加税费">
+                    <span class="gs-label">附加税同返</span>
+                    <div class="gs-ctl"><select id="rebateIncludeSur" onchange="render()"><option value="0" selected>不同返</option><option value="1">同返</option></select></div>
+                </div>
+            </div>
+            <div class="policy-note" id="policyNote"></div>
+        </div>
+
+        <div class="form-group">
+            <div class="form-group-title title-rev"><span>💰 营业收入</span></div>
+            <div class="list-head"><span class="col-name" data-tip="收入项目名称">项目</span><span class="col-amt" data-tip="开票填价税合计单价；不开票填实收单价">单价</span><span class="col-rate" data-tip="开票为增值税税率或征收率；不开票为 0">税率</span></div>
+            <div id="revContainer"></div>
+            <button class="btn-add" onclick="addRevRow()" data-tip="增加一项收入">➕ 添加收入项</button>
+        </div>
+
+        <div class="form-group">
+            <div class="form-group-title title-cost">
+                <span>💸 营业成本</span>
+                <div class="title-actions">
+                <button type="button" class="btn-toggle btn-green" id="btnBreakeven" onclick="showBreakeven(event)" data-tip="按当前成本测算：客户不开票应付多少、开票金额应付多少方可保本">⚖️ 保本测算</button>
+                <button type="button" class="btn-toggle btn-purple" id="btnQuotePts" onclick="showQuotePoints(event)" data-tip="以全部营业成本（含税支出合计）为基数，折算给货主的最低报点（0 利润）和当前报点">📌 客户报点</button>
+                </div>
+            </div>
+            <div class="list-head"><span class="col-name" data-tip="成本项目名称">项目</span><span class="col-amt" data-tip="一般填价税合计单价；代扣代缴请填承运人净额，双击可倒推">单价</span><span class="col-rate" data-tip="增值税税率、征收率，或代扣代缴税率">税率</span></div>
+            <div id="costContainer"></div>
+            <button class="btn-add" onclick="addCostRow()" data-tip="增加一项成本">➕ 添加成本项</button>
+        </div>
+    </div>
+
+    <div class="report-view" id="reportView"></div>
+</div>
+
+<div id="guideMask" class="guide-mask" onclick="onGuideMaskClick(event)">
+    <div class="guide-box g-box" onclick="event.stopPropagation()">
+        <div class="guide-hd">
+            <span>必看说明</span>
+            <button type="button" class="guide-close" onclick="closeGuide()">关闭</button>
+        </div>
+        <div class="guide-body" id="guideBody"></div>
+    </div>
+</div>
+
+<div id="beMask" class="guide-mask" onclick="onBeMaskClick(event)">
+    <div class="guide-box be-box qp-box" onclick="event.stopPropagation()">
+        <div class="guide-hd">
+            <span>⚖️ 保本测算</span>
+            <button type="button" class="guide-close" onclick="closeBreakeven()">关闭</button>
+        </div>
+        <div class="guide-body" id="beBody"></div>
+    </div>
+</div>
+<div id="qpMask" class="guide-mask" onclick="onQpMaskClick(event)">
+    <div class="guide-box be-box qp-box" onclick="event.stopPropagation()">
+        <div class="guide-hd">
+            <span>📌 客户报点</span>
+            <button type="button" class="guide-close" onclick="closeQuotePoints()">关闭</button>
+        </div>
+        <div class="guide-body" id="qpBody"></div>
+    </div>
+</div>
+
+<script>
+    let state = {
+        usePlatform: false,
+        taxpayer: 'general',
+        revs: [ { id: 1, name: "主营业务收入", amt: 55, rate: 0.09, inc: true, stamp: true } ],
+        costs: [
+            { id: 1, name: "外包运费", amt: 40, rate: 0.01, ticket: 2, stamp: true },
+            { id: 2, name: "居间服务", amt: 10, rate: 0.01, ticket: 1, stamp: false }
+        ],
+        nextId: 10
+    };
+
+    function dRound(num) {
+        return Math.round((parseFloat(num) + Number.EPSILON) * 100) / 100;
+    }
+
+    // 按电脑当前日期判断是否在 2023-01-01～2027-12-31 优惠期内
+    function inPrefTaxWindow(d) {
+        d = d || new Date();
+        return d.getTime() >= new Date(2023, 0, 1).getTime()
+            && d.getTime() <= new Date(2027, 11, 31, 23, 59, 59, 999).getTime();
+    }
+
+    function defaultRates() {
+        let pref = inPrefTaxWindow();
+        return {
+            pref: pref,
+            surchargePct: pref ? 6 : 12,
+            incomePct: pref ? 5 : 25,
+            stampPermil: pref ? 1.5 : 3,
+            smallVatPct: pref ? 1 : 3
+        };
+    }
+
+    function applyPolicyDefaults() {
+        let r = defaultRates();
+        let sur = document.getElementById('surchargeRate');
+        let inc = document.getElementById('incomeRate');
+        let stamp = document.getElementById('stampRate');
+        if (sur) sur.value = r.surchargePct;
+        if (inc) inc.value = r.incomePct;
+        if (stamp) stamp.value = r.stampPermil;
+        let note = document.getElementById('policyNote');
+        let head = r.pref
+            ? '已按系统日期套用 2023-01-01～2027-12-31 的优惠默认值：附加税费 6%、印花税 1.5‱、企业所得税 5%；切换为小规模纳税人时征收率默认 1%。居间服务默认免征印花税。'
+            : '优惠期已结束，默认改为：附加税费 12%、印花税 3‱、企业所得税 25%；切换为小规模纳税人时征收率默认 3%。居间服务默认免征印花税。';
+        if (note) note.textContent = head + ' 附加税费率为城市维护建设税、教育费附加、地方教育附加合计。';
+        let box = document.getElementById('guideBody');
+        if (box) {
+            box.innerHTML = `
+<div class="g-h">一、适用场景</div>
+<div class="g-p">用于货运/物流单笔订单的接单报价、司机运费底线测算、税负与到手净利润核算。</div>
+<div class="g-p">按「一单一算」设计，不累计月度销售额，不跨期结转留抵税额。</div>
+
+<div class="g-h">二、三步完成一笔核算（左侧操作区）</div>
+<div class="g-s">第 1 步：选身份与基础参数（🎛 测算参数）</div>
+<div class="g-li"><b>纳税身份</b>：选一般纳税人（专票/合格代扣可抵进项，默认销项 9%）或小规模纳税人（不可抵扣进项，默认征收率 1%）。</div>
+<div class="g-li"><b>优惠税率</b>（2023–2027 默认自动带出）：附加税费 6%、企业所得税率 5%、印花税率 1.5‱（非小微或非市区可手动修改）。</div>
+<div class="g-li"><b>业务数量</b>：按单吨填单价时，此处填总吨数（如 7000），所有金额和税费自动放大，最小为 1。</div>
+<div class="g-li"><b>代扣代缴开关</b>：
+　• 找平台/园区给个体司机代开代扣时点击开启，第一行成本自动切为代扣。<br>
+　• 代扣税率填平台综合扣率（如 7.5%）；成本单价栏填给司机的到手净额，系统自动还原为含税支出。<br>
+　• 可抵扣进项税率按实际拿到的专票税率选（3%、1%、9%，拿不到专票选 0%）。</div>
+<div class="g-li"><b>增值税奖补（先交后返）</b>：销项 9%、园区或财政事后返还一部分时填写。按「营业收入 × 奖补比例」计算，以实缴增值税为上限；填「返款周期」后会提示返款前的垫资金额和周期；「附加税同返」默认关闭。填 0 表示无返还。</div>
+<div class="g-s">第 2 步：填向货主收多少钱（💰 营业收入）</div>
+<div class="g-li">填单价、税率，切换开票（含税价）或不开票（实收价，仅限免税/无需计税场景）。</div>
+<div class="g-li">切换是否计入印花税（第一行税率与上方销项税率/征收率自动联动）。</div>
+<div class="g-s">第 3 步：填付给司机/居间多少钱（💸 营业成本）</div>
+<div class="g-li">填单价（双击单价框可输入不含税金额倒推价税合计；代扣项双击可测算净额还原），可点击 ➕ 添加成本项。</div>
+<div class="g-li"><b>票种按钮含义</b>（点击循环切换）：
+　• <b>专票</b>：可抵扣进项增值税 ＋ 可税前扣除企业所得税。<br>
+　• <b>普票</b>：不可抵扣进项增值税，但可税前扣除企业所得税。<br>
+　• <b>无票</b>：不可抵扣进项，且不能在企业所得税前扣除（右侧会自动多出税前扣除对比卡片）。<br>
+　• <b>代扣</b>：开启上方代扣代缴后使用，按可抵扣进项税率抵扣。</div>
+
+<div class="g-h">三、两个核心决策按钮（在营业成本标题栏）</div>
+<div class="g-s">⚖️ 保本测算（双向算底线）</div>
+<div class="g-li">① 支出固定 → 保本收入：按当前所有成本，反推向货主不开票和开票至少要收多少钱才不亏（多吨位时下方附单吨价）。</div>
+<div class="g-li">② 收入固定 → 司机运费上限：按当前货主给的价，反推第一行成本（司机运费）最多能给多少，再高 0.01 元就亏损。</div>
+<div class="g-s">📌 客户报点（算加几个点）</div>
+<div class="g-li">以页面当前含税支出合计为基数，直接算出对货主的最低保本报点和当前报点（注：开启代扣时分母是还原后的含税支出，不是司机净额）。</div>
+
+<div class="g-h">四、怎么看右侧结果</div>
+<div class="g-li"><b>上方卡片区</b>：先算营业收入/营业成本，再引用算出销项/进项/应交增值税/附加/印花/所得税；若进项大于销项，多出的未抵扣进项税额直接计入当期成本。</div>
+<div class="g-li"><b>下方左右对照表</b>：<br>
+　• 左边 💰 现金收付（含税口径）：看实际进出账面的钱，算得 ① 现金净流量。<br>
+　• 右边 🧾 利润表（不含税口径）：看会计账面盈亏，算得 ② 净利润。</div>
+<div class="g-li"><b>✅ 交叉验证</b>：两边的钱必须相等（① ＝ ②），用来确认没算漏税费。</div>
+<div class="g-li"><b>底栏汇总</b>：可查看税费合计、增值税税负（应交增值税 ÷ 营业收入）和实际税负（税费合计 ÷ 营业收入）；手机/电脑鼠标悬停在任意标题或数字上都有公式说明。</div>
+
+<div class="g-h">五、使用注意事项</div>
+<div class="g-li">页面按当期一次结清测算；若涉及「先按 9% 垫交、几个月后园区再返还奖补」，前期的短期垫资缺口需自行另留流动资金。</div>
+<div class="g-li">刷新网页会恢复默认示例参数，重要方案建议截图留存。</div>
+<div class="g-li">小规模纳税人仅默认按 1% 征收率计税，不会因「月销售额不超过 10 万元」自动免税；是否适用免税请自行对照当月销售额判断。</div>
+<div class="g-li">企业所得税默认 5%，对应小型微利企业的实际税负。系统不校验年应纳税所得额不超过 300 万元、从业人数不超过 300 人、资产总额不超过 5000 万元；不符合时请改为实际税率。</div>
+<div class="g-li">附加税费默认 6% 为城市维护建设税、教育费附加、地方教育附加的合计（优惠期减半）。市区常见未减半约 12%，城建税各地为 7%、5%、1%，不适用默认值时请改左侧附加税费率。</div>
+<div class="g-li">现金收付假设本期计提的增值税、税金及附加、企业所得税均于当期缴纳；未实际缴纳时，相应现金不会流出。</div>`;
+        }
+    }
+
+    function openGuide(e) {
+        if (e) e.stopPropagation();
+        hideAppTip();
+        closeBreakeven();
+        closeQuotePoints();
+        let mask = document.getElementById('guideMask');
+        if (mask) mask.classList.add('show');
+    }
+
+    function closeGuide() {
+        let mask = document.getElementById('guideMask');
+        if (mask) mask.classList.remove('show');
+    }
+
+    function onGuideMaskClick(e) {
+        if (e.target && e.target.id === 'guideMask') closeGuide();
+    }
+
+    function closeBreakeven() {
+        let mask = document.getElementById('beMask');
+        if (mask) mask.classList.remove('show');
+    }
+
+    function onBeMaskClick(e) {
+        if (e.target && e.target.id === 'beMask') closeBreakeven();
+    }
+
+    function closeQuotePoints() {
+        let mask = document.getElementById('qpMask');
+        if (mask) mask.classList.remove('show');
+    }
+
+    function onQpMaskClick(e) {
+        if (e.target && e.target.id === 'qpMask') closeQuotePoints();
+    }
+
+    // 报点 = 含税收入 ÷ 含税支出合计 − 1；含税支出合计取页面当前全部成本行（代扣代缴行按还原后的含税支出）
+    function calcQuotePoints(cash, base) {
+        return base > 0 ? ((cash / base) - 1) * 100 : null;
+    }
+
+    function fmtPoints(p) {
+        if (p == null || !isFinite(p)) return '—';
+        return (p < 0 ? '−' : '') + Math.abs(p).toFixed(2) + ' 点';
+    }
+
+    function showQuotePoints(e) {
+        if (e) e.stopPropagation();
+        hideAppTip();
+        closeGuide();
+        closeBreakeven();
+        let box = document.getElementById('qpBody');
+        if (!box) return;
+        let cur = calcTotals({
+            qty: getQty(), pRate: getRate('platRate'), platInRate: getRate('platInRate'),
+            surRate: getRate('surchargeRate'), incRate: getRate('incomeRate'),
+            stampRate: getStampRate(), upRate: getRate('upstreamRate') || 0, small: isSmall(), rebateRate: getRate('rebateRate'), rebateSur: getVal('rebateIncludeSur') > 0
+        });
+        let base = cur.cashCost;
+        if (!(base > 0)) {
+            box.innerHTML = '<div class="be-row">请先在左侧填写营业成本，再测算报点（含税支出合计需大于 0）。</div>';
+            document.getElementById('qpMask').classList.add('show');
+            return;
+        }
+        let res = getBreakevenRev();
+        let minInv = calcQuotePoints(res.withInvoice, base);
+        let minNo = calcQuotePoints(res.noInvoice, base);
+        let curPts = calcQuotePoints(cur.cashRev, base);
+        let diff = (minInv != null && curPts != null) ? curPts - minInv : null;
+
+        // 第二组：货主收入固定，反推第一行成本（司机运费）的最高单价，其余成本行不动
+        let card2 = '';
+        let first = state.costs[0];
+        if (!(cur.cashRev > 0)) {
+            card2 = noDataCard('请先在左侧填写营业收入');
+        } else if (!first) {
+            card2 = noDataCard('没有可反推的司机运费行');
+        } else {
+            let cap = findMaxFreight(cur.cashRev);
+            let unitName = first.ticket === 3 ? '单价上限（净额）' : '单价上限';
+            let curUnit = first.amt;
+            let curCash = splitCost(first, getQty(), getRate('platRate'), getRate('platInRate')).cash;
+            if (cap == null) {
+                card2 = `<section class="qp-card qp-card--warn">
+                    <div class="qp-card-hd"><span class="qp-card-no">②</span><span class="qp-card-title">货主收入固定 → 司机运费上限</span></div>
+                    <p class="qp-card-desc">按收入栏当前金额 ${fmtMoney(cur.cashRev)} 元反推「${escapeHtml(first.name)}」最多能付多少，再高即亏</p>
+                    <div class="qp-line"><span class="qp-line-k">运费空间</span><span class="qp-line-v"><b class="qp-pts is-neg">无</b><small class="qp-amt">此收入下无运费空间</small></span></div>
+                    <div class="qp-line"><span class="qp-line-k">当前亏损</span><span class="qp-line-v"><b class="qp-pts is-neg">${fmtMoney(cur.netProfit)}</b><small class="qp-amt">即使运费为 0 仍亏</small></span></div>
+                </section>`;
+            } else {
+                let gap = dRound(cap - curUnit);
+                let capT = calcTotalsWithFreight(cur.cashRev, cap);
+                let capCash = splitCost(Object.assign({}, first, { amt: cap }), getQty(), getRate('platRate'), getRate('platInRate')).cash;
+                card2 = `<section class="qp-card qp-card--warn">
+                    <div class="qp-card-hd"><span class="qp-card-no">②</span><span class="qp-card-title">货主收入固定 → 司机运费上限</span></div>
+                    <p class="qp-card-desc">按收入栏当前金额 ${fmtMoney(cur.cashRev)} 元反推「${escapeHtml(first.name)}」最多能付多少，再高即亏；其余成本行保持不变</p>
+                    <div class="qp-line"><span class="qp-line-k">${unitName}</span><span class="qp-line-v"><b class="qp-pts">${fmtMoney(cap)}</b><small class="qp-amt">${first.ticket === 3 ? '单价 × 数量后含税支出 ' + fmtMoney(capCash) + ' 元' : '当前单价 ' + fmtMoney(curUnit) + ' 元' + (getQty() > 1 ? '；单价 × 数量后 ' + fmtMoney(capCash) + ' 元' : '')}</small></span></div>
+                    <div class="qp-line"><span class="qp-line-k">较当前（单价）</span><span class="qp-line-v"><b class="qp-pts ${gap >= 0 ? 'is-ok' : 'is-neg'}">${fmtMoney(Math.abs(gap))}</b><small class="qp-amt">${gap >= 0 ? '还可上浮' : '需下调'} 元</small></span></div>
+                    <div class="qp-line"><span class="qp-line-k">上限时报点</span><span class="qp-line-v"><b class="qp-pts">${fmtPoints(calcQuotePoints(cur.cashRev, capT.cashCost))}</b><small class="qp-amt">含税支出合计 ${fmtMoney(capT.cashCost)} 元</small></span></div>
+                </section>`;
+            }
+        }
+
+        let pnl = cur.netProfit;
+        let sumCls = pnl > 0.005 ? 'is-ok' : (pnl < -0.005 ? 'is-neg' : 'is-flat');
+        let pnlText = sumCls === 'is-flat' ? '持平' : (sumCls === 'is-ok' ? '盈利 +' : '亏损 −') + fmtMoney(Math.abs(pnl));
+        let curBlock = curPts == null
+            ? `<p class="qp-foot">当前没有含税收入，无法计算当前报点。</p>`
+            : `<div class="qp-sum ${sumCls}">
+                <div class="qp-sum-main">
+                    <span class="qp-sum-k">📌 当前报点</span>
+                    <b class="qp-sum-pts">${fmtPoints(curPts)}</b>
+                    <small class="qp-amt">含税收入 ${fmtMoney(cur.cashRev)} 元</small>
+                </div>
+                <span class="qp-sum-pnl">${pnlText}</span>
+            </div>
+            ${diff == null ? '' : (Math.abs(diff) < 0.005 ? '<p class="qp-foot">当前报点与最低报点（开票）持平</p>' : `<p class="qp-foot">当前报点比最低报点（开票）${diff > 0 ? '高' : '低'} ${Math.abs(diff).toFixed(2)} 点</p>`)}
+            ${rebateNote() ? `<p class="qp-foot" style="color:#b45309;font-weight:600">⚠ ${rebateNote()}按当前页面数据，返款前现金余缺为 ${fmtMoney(cur.preRebateCash)} 元。</p>` : ''}`;
+        let hasWithhold = state.costs.some(c => c.ticket === 3);
+        box.innerHTML = `<div class="qp-base"><span>测算基数（以页面当前数据为准）</span><span>含税支出合计 <b>${fmtMoney(base)} 元</b></span></div>
+            ${hasWithhold ? `<p class="qp-foot" style="color:#b45309;font-weight:600">⚠ 当前列表含代扣代缴行：报点分母用的是还原后的含税支出（净额 ÷（1 − 代扣税率）），不是司机到手的净额。若按司机净额算点数，结果会不同。</p>` : ``}
+            <div class="qp-grid">
+                <section class="qp-card">
+                    <div class="qp-card-hd"><span class="qp-card-no">①</span><span class="qp-card-title">司机运费固定 → 最低报点</span></div>
+                    <p class="qp-card-desc">按当前全部营业成本反推保本收入，报点再低即亏</p>
+                    <div class="qp-line"><span class="qp-line-k">开票</span><span class="qp-line-v"><b class="qp-pts ${minInv != null && minInv < 0 ? 'is-neg' : ''}">${fmtPoints(minInv)}</b><small class="qp-amt">含税收入 ${fmtMoney(res.withInvoice)} 元</small></span></div>
+                    <div class="qp-line"><span class="qp-line-k">不开票</span><span class="qp-line-v"><b class="qp-pts ${minNo != null && minNo < 0 ? 'is-neg' : ''}">${fmtPoints(minNo)}</b><small class="qp-amt">实收 ${fmtMoney(res.noInvoice)} 元</small></span></div>
+                </section>
+                ${card2}
+            </div>
+            ${curBlock}`;
+        document.getElementById('qpMask').classList.add('show');
+    }
+
+    function escapeHtml(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function noDataCard(text) {
+        return `<section class="qp-card qp-card--warn">
+            <div class="qp-card-hd"><span class="qp-card-no">②</span><span class="qp-card-title">货主收入固定 → 司机运费上限</span></div>
+            <p class="qp-card-desc">${text}，暂无法反推司机运费上限</p>
+        </section>`;
+    }
+
+    function calcTotalsWithFreight(cashRev, unitAmt) {
+        let saved = state.costs[0].amt;
+        state.costs[0].amt = unitAmt;
+        let t;
+        try {
+            t = calcTotals({
+                qty: getQty(), pRate: getRate('platRate'), platInRate: getRate('platInRate'),
+                surRate: getRate('surchargeRate'), incRate: getRate('incomeRate'),
+                stampRate: getStampRate(), upRate: getRate('upstreamRate') || 0, small: isSmall(), rebateRate: getRate('rebateRate'), rebateSur: getVal('rebateIncludeSur') > 0
+            });
+        } finally {
+            state.costs[0].amt = saved;
+        }
+        return t;
+    }
+
+    // 二分求利润恰为 0 时的司机运费单价；运费为 0 时仍亏则返回 null
+    function findMaxFreight(cashRev) {
+        let lowCents = 0, highCents = Math.max(100, Math.ceil(cashRev * 100));
+        if (calcTotalsWithFreight(cashRev, 0).netProfit < 0) return null;
+        while (calcTotalsWithFreight(cashRev, highCents / 100).netProfit >= 0 && highCents < 1e12) highCents *= 2;
+        let best = 0;
+        while (lowCents <= highCents) {
+            let mid = Math.floor((lowCents + highCents) / 2);
+            if (calcTotalsWithFreight(cashRev, mid / 100).netProfit >= 0) { best = mid; lowCents = mid + 1; }
+            else { highCents = mid - 1; }
+        }
+        return best / 100;
+    }
+
+    // 应交增值税与未抵扣进项：销项不够抵时差额转入成本，不退税
+    function vatSettle(outVat, inVat) {
+        return {
+            payVat: dRound(Math.max(0, outVat - inVat)),
+            unusedVat: dRound(Math.max(0, inVat - outVat))
+        };
+    }
+
+    // 按税率把价税合计拆成营业收入和税额
+    function vatSplit(cash, rate) {
+        cash = dRound(cash);
+        if (rate > 0) {
+            let excl = dRound(cash / (1 + rate));
+            return { excl: excl, vat: dRound(cash - excl) };
+        }
+        return { excl: cash, vat: 0 };
+    }
+
+    function splitRev(r, qty, force) {
+        let inc = force && force.inc != null ? force.inc : r.inc;
+        let rate = force && force.rate != null ? force.rate : r.rate;
+        let amt = force && force.cash != null ? force.cash : r.amt * qty;
+        let cash, excl, outVat;
+        if (inc) {
+            cash = dRound(amt);
+            let split = vatSplit(cash, rate);
+            excl = split.excl;
+            outVat = split.vat;
+        } else {
+            excl = dRound(amt);
+            outVat = dRound(excl * rate);
+            cash = dRound(excl + outVat);
+        }
+        return { cash: cash, excl: excl, outVat: outVat };
+    }
+
+    function isSmall() { return state.taxpayer === 'small'; }
+
+    function taxpayerName() { return isSmall() ? '小规模纳税人' : '一般纳税人'; }
+
+    function rateLabel() { return isSmall() ? '征收率' : '销项税率'; }
+
+    // 代扣代缴：进项按「可抵扣进项税率」拆分（取得多少税率的专票就按多少抵），无扣税凭证时进项为 0、成本与印花税计税依据取含税全额
+    // 普通发票不得抵扣进项，但印花税按不含税价款
+    // 小规模纳税人不得抵扣进项：专用发票/代扣亦按价税合计计入营业成本
+    function splitCost(c, qty, pRate, inRate, smallMode) {
+        if (smallMode === undefined) smallMode = isSmall();
+        let raw;
+        if (c.ticket === 3) {
+            let net = dRound(c.amt * qty);
+            let cash = (pRate > 0 && pRate < 1) ? dRound(net / (1 - pRate)) : net;
+            inRate = inRate || 0;
+            let excl = inRate > 0 ? dRound(cash / (1 + inRate)) : cash;
+            let inVat = dRound(cash - excl);
+            raw = { cash: cash, excl: excl, inVat: inVat, costDeduct: excl, taxDeduct: excl, stampExcl: excl };
+        } else {
+            let cash = dRound(c.amt * qty);
+            if (c.ticket === 2) {
+                let split = vatSplit(cash, c.rate);
+                raw = { cash: cash, excl: split.excl, inVat: split.vat, costDeduct: split.excl, taxDeduct: split.excl, stampExcl: split.excl };
+            } else if (c.ticket === 1) {
+                let split = vatSplit(cash, c.rate);
+                raw = { cash: cash, excl: split.excl, inVat: 0, costDeduct: cash, taxDeduct: cash, stampExcl: split.excl };
+            } else {
+                raw = { cash: cash, excl: cash, inVat: 0, costDeduct: cash, taxDeduct: 0, stampExcl: cash };
+            }
+        }
+        if (smallMode) {
+            return {
+                cash: raw.cash,
+                excl: raw.cash,
+                inVat: 0,
+                costDeduct: raw.cash,
+                taxDeduct: c.ticket === 0 ? 0 : raw.cash,
+                // 代扣代缴在无进项可抵时，印花税计税依据取全额成本，不再多除一次税率
+                stampExcl: c.ticket === 3 ? raw.cash : raw.stampExcl
+            };
+        }
+        return raw;
+    }
+
+    function calcTotals(cfg) {
+        let st = cfg.state || state;
+        let qty = cfg.qty;
+        let pRate = cfg.pRate;
+        let surRate = cfg.surRate;
+        let incRate = cfg.incRate;
+        let stampRate = cfg.stampRate;
+        let upRate = cfg.upRate || 0;
+        let platInRate = cfg.platInRate || 0;
+        let small = cfg.small != null ? cfg.small : (st.taxpayer === 'small');
+        let forceFirst = cfg.forceFirst;
+
+        let cashRev = 0, revExcl = 0, outVat = 0;
+        let cashCost = 0, costExcl = 0, taxDeduct = 0, inVat = 0, stampBase = 0;
+
+        st.revs.forEach((r, i) => {
+            let s = splitRev(r, qty, (forceFirst && i === 0) ? forceFirst : null);
+            cashRev += s.cash;
+            revExcl += s.excl;
+            outVat += s.outVat;
+            if (r.stamp) stampBase += s.excl;
+        });
+        st.costs.forEach(c => {
+            let s = splitCost(c, qty, pRate, platInRate, small);
+            cashCost += s.cash;
+            costExcl += s.costDeduct;
+            taxDeduct += s.taxDeduct;
+            inVat += s.inVat;
+            if (c.stamp) stampBase += s.stampExcl;
+        });
+
+        cashRev = dRound(cashRev);
+        revExcl = dRound(revExcl);
+        outVat = dRound(outVat);
+        cashCost = dRound(cashCost);
+        costExcl = dRound(costExcl);
+        taxDeduct = dRound(taxDeduct);
+        inVat = dRound(inVat);
+        stampBase = dRound(stampBase);
+
+        let vat = vatSettle(outVat, inVat);
+        let unusedVat = vat.unusedVat;
+        let payVat = vat.payVat;
+        if (unusedVat > 0) {
+            taxDeduct = dRound(taxDeduct + unusedVat);
+            costExcl = dRound(costExcl + unusedVat);
+        }
+        let sur = dRound(payVat * surRate);
+        let stamp = dRound(stampBase * stampRate);
+        return settleTax(payVat, sur, stamp, {
+            revExcl: revExcl, taxDeduct: taxDeduct, costExcl: costExcl, cashRev: cashRev, cashCost: cashCost,
+            incRate: incRate, surRate: surRate, rebateRate: cfg.rebateRate || 0, rebateSur: !!cfg.rebateSur,
+            stampBase: stampBase, unusedVat: unusedVat
+        });
+    }
+
+    // 先交后返：当期先缴 → 奖补返还 → 所得税 → 最终净税费。核算内核与报表共用本函数，保证两边一致
+    function settleTax(payVat, sur, stamp, o) {
+        let preTaxCashOut = dRound(payVat + sur + stamp);
+        let preRebateCash = dRound(o.cashRev - o.cashCost - preTaxCashOut);
+        let rebateRate = o.rebateRate || 0;
+        let rebateVat = rebateRate > 0 ? dRound(Math.min(payVat, o.revExcl * rebateRate)) : 0;
+        let rebateSur = (rebateRate > 0 && o.rebateSur) ? dRound(rebateVat * o.surRate) : 0;
+        let rebateTotal = dRound(rebateVat + rebateSur);
+        let netVat = dRound(payVat - rebateVat);
+        let netSur = dRound(sur - rebateSur);
+        let taxableInc = dRound(o.revExcl - o.taxDeduct - netSur - stamp + rebateVat);
+        let incTax = dRound(Math.max(0, taxableInc * o.incRate));
+        let totalTax = dRound(netVat + netSur + stamp + incTax);
+        let taxAdd = dRound(sur + stamp);
+        let otherTax = dRound(taxAdd + incTax);
+        let cashMargin = dRound(o.cashRev - o.cashCost);
+        let netProfit = dRound(cashMargin - totalTax);
+        let profitBeforeTax = dRound(o.revExcl - o.costExcl - taxAdd + rebateTotal);
+        let f2Profit = dRound(profitBeforeTax - incTax);
+        return {
+            cashRev: o.cashRev, revExcl: o.revExcl,
+            cashCost: o.cashCost, costExcl: o.costExcl, taxDeduct: o.taxDeduct,
+            stampBase: o.stampBase, unusedVat: o.unusedVat, payVat: payVat,
+            preTaxCashOut: preTaxCashOut, preRebateCash: preRebateCash,
+            rebateVat: rebateVat, rebateSur: rebateSur, rebateTotal: rebateTotal,
+            netVat: netVat, netSur: netSur,
+            sur: sur, stamp: stamp, taxableInc: taxableInc, incTax: incTax,
+            taxAdd: taxAdd, otherTax: otherTax, profitBeforeTax: profitBeforeTax,
+            totalTax: totalTax,
+            cashMargin: cashMargin, netProfit: netProfit, f2Profit: f2Profit
+        };
+    }
+
+    function setTaxpayer(mode) {
+        if (mode !== 'general' && mode !== 'small') return;
+        let prev = state.taxpayer;
+        state.taxpayer = mode;
+        let upEl = document.getElementById('upstreamRate');
+        applyTaxpayerUi();
+        if (prev !== mode && upEl) {
+            let nowPct = getVal('upstreamRate');
+            let rates = defaultRates();
+            if (mode === 'small' && nowPct === 9) {
+                upEl.value = rates.smallVatPct;
+                syncUpstreamRate(rates.smallVatPct);
+                return;
+            }
+            if (mode === 'general' && (nowPct === 1 || nowPct === 3 || nowPct === rates.smallVatPct)) {
+                upEl.value = 9;
+                syncUpstreamRate(9);
+                return;
+            }
+        }
+        buildForms();
+        render();
+    }
+
+    function applyTaxpayerUi() {
+        let g = document.getElementById('btnTaxGeneral');
+        let s = document.getElementById('btnTaxSmall');
+        if (g && s) {
+            g.className = 'btn-toggle ' + (isSmall() ? 'btn-gray' : 'btn-blue');
+            s.className = 'btn-toggle ' + (isSmall() ? 'btn-blue' : 'btn-gray');
+        }
+        let lbl = document.getElementById('lblUpstream');
+        if (lbl) {
+            lbl.textContent = rateLabel();
+            let upTip = isSmall()
+                ? '小规模纳税人征收率，用于计算营业收入和应纳税额，常见 1% 或 3%'
+                : '向客户开具增值税发票的销项税率';
+            let upBox = document.getElementById('upstreamRate');
+            if (upBox && upBox.closest('.gs-item')) upBox.closest('.gs-item').setAttribute('data-tip', upTip);
+        }
+        let h1 = document.getElementById('pageTitle');
+        if (h1) h1.textContent = '⚙️ 单笔业务成本核算 · ' + taxpayerName();
+        document.title = '单笔业务成本核算 1.00版 · ' + taxpayerName();
+    }
+
+    function dual(cn, num) {
+        return `<span class="f-cn">${cn}</span><span class="f-num">${num}</span>`;
+    }
+
+    // 带运算的公式整段放在中文说明下一行；纯数字与说明同一行。等号后的结果不拆行。
+    function isFig(s) {
+        let t = String(s == null ? '' : s);
+        return /[−＋×÷＝]/.test(t) || / [+\-=] /.test(t);
+    }
+
+    function escapeAttr(s) {
+        return String(s)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;');
+    }
+
+    function tipAttr(text) {
+        return text ? ` data-tip="${escapeAttr(text)}"` : '';
+    }
+
+    function chipHtml(kind, title, cnText, numText, value, neg, items) {
+        let lineHtml = '';
+        if (items && items.length) {
+            lineHtml = `<div class="lines">${items.map(it => {
+                let fig = isFig(it.num);
+                return `<div class="line${fig ? ' is-fig' : ''}"><span class="nm">${escapeHtml(it.name)}</span><span class="num">${it.num}</span></div>`;
+            }).join('')}</div>`;
+        }
+        // 分项已经写出数字公式时，不再追加一行重复合计；带乘税率的（如印花税）仍保留
+        let showNum = numText;
+        if (showNum && items && items.length) {
+            let compact = String(showNum).replace(/[\s,（）]/g, '');
+            let val = String(value).replace(/[\s,]/g, '');
+            let hasRate = /[×%‱]/.test(showNum);
+            if (!hasRate && (compact === val || compact.endsWith('＝' + val))) {
+                showNum = '';
+            }
+        }
+        let dNum = showNum ? `<div class="d-num">${showNum}</div>` : '';
+        let tip = cnText ? ` data-tip="${escapeAttr(cnText)}"` : '';
+        return `<div class="tax-chip ${kind}"${tip}>
+                        <div class="k">${title}</div>
+                        ${lineHtml}${dNum}
+                        <div class="v${neg ? ' neg' : ''}">${value}</div>
+                    </div>`;
+    }
+    
+    function getVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+    function fitNameWidth(el) {
+        if (!el) return;
+        if (window.innerWidth < 900) {
+            el.style.width = '';
+            return;
+        }
+        const minW = 100, maxW = 240;
+        if (!fitNameWidth.ctx) {
+            fitNameWidth.canvas = document.createElement('canvas');
+            fitNameWidth.ctx = fitNameWidth.canvas.getContext('2d');
+        }
+        const cs = window.getComputedStyle(el);
+        fitNameWidth.ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const w = Math.ceil(fitNameWidth.ctx.measureText(el.value || ' ').width) + 20;
+        el.style.width = Math.min(maxW, Math.max(minW, w)) + 'px';
+    }
+
+    // 界面用百分数，内部计算用小数
+    function toPct(rate) { return parseFloat(((parseFloat(rate) || 0) * 100).toFixed(4)); }
+    function fromPct(val) { return (parseFloat(val) || 0) / 100; }
+    function getRate(id) { return fromPct(getVal(id)); }
+    // 印花输入用万分（1.5 = 1.5‱），内部计算用小数
+    function getStampRate() { return (getVal('stampRate') || 0) / 10000; }
+    function getRebateRate() { return getRate('rebateRate') || 0; }
+    // 奖补参数变化：控制「返款周期」「附加税同返」显隐（用类名，不写行内 style）
+    function syncRebateUi() {
+        let on = getRebateRate() > 0;
+        let w1 = document.getElementById('wrapRebateMonths');
+        let w2 = document.getElementById('wrapRebateSur');
+        if (w1) w1.classList.toggle('is-hidden', !on);
+        if (w2) w2.classList.toggle('is-hidden', !on);
+    }
+    function syncRebateRate() { render(); }
+    function rebateNote() {
+        if (getRebateRate() <= 0) return '';
+        let m = Math.round(getVal('rebateMonths') || 0);
+        return `已计入奖补返还（${(getRebateRate() * 100).toFixed(2).replace(/\.?0+$/, '')}%${m > 0 ? '，预计 ' + m + ' 个月后到账' : ''}），未含返款前的短期垫资压力。`;
+    }
+    function stampPermyriad(rate) {
+        let n = Math.round((parseFloat(rate) || 0) * 10000 * 10) / 10;
+        return n.toFixed(1).replace(/\.0$/, '');
+    }
+    // 财务数字：千分位 + 两位小数
+    function fmtMoney(n) {
+        let x = dRound(n);
+        let sign = x < 0 ? '-' : '';
+        let parts = Math.abs(x).toFixed(2).split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return sign + parts[0] + '.' + parts[1];
+    }
+    function fmtInt(n) {
+        let x = Math.round(parseFloat(n) || 0);
+        let sign = x < 0 ? '-' : '';
+        return sign + String(Math.abs(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+    // 数字公式：两位小数、不带千分位，避免逗号歧义
+    function fmtFig(n) {
+        return dRound(n).toFixed(2);
+    }
+
+    function getQty() {
+        let el = document.getElementById('qty');
+        if (!el || el.value === '' || el.value === null) return 1;
+        let n = parseFloat(el.value);
+        if (isNaN(n) || n < 1) return 1;
+        return n;
+    }
+    function clampQty(el) {
+        if (!el) return;
+        let n = parseFloat(el.value);
+        if (isNaN(n) || n < 1) el.value = 1;
+        render();
+    }
+    
+    function syncUpstreamRate(val) {
+        let rate = fromPct(val);
+        // 只同步第一项开票收入；不开票项税率必须保持 0，否则会误计销项
+        if (state.revs.length > 0 && state.revs[0].inc) { state.revs[0].rate = rate; }
+        buildForms(); render();
+    }
+
+    function syncPlatRate(val) {
+        let rate = fromPct(val);
+        state.costs.forEach(c => {
+            if (c.ticket === 3) {
+                c.rate = rate;
+            }
+        });
+        buildForms(); render();
+    }
+
+    function updateVal(type, id, field, val) {
+        let arr = type === 'rev' ? state.revs : state.costs;
+        let item = arr.find(x => x.id === id);
+        if (field === 'name') {
+            item[field] = val;
+            if (document.activeElement && document.activeElement.classList.contains('name-input')) {
+                fitNameWidth(document.activeElement);
+            }
+        } else if (field === 'rate') {
+            item.rate = fromPct(val);
+            if (type === 'rev' && state.revs.length > 0 && id === state.revs[0].id) {
+                document.getElementById('upstreamRate').value = toPct(item.rate);
+            }
+        } else {
+            item[field] = parseFloat(val) || 0;
+        }
+        render();
+    }
+
+    function restoreWithholdingTicket(c) {
+        c.ticket = (c.prevTicket === 0 || c.prevTicket === 1 || c.prevTicket === 2) ? c.prevTicket : 2;
+        c.rate = (typeof c.prevRate === 'number') ? c.prevRate : (c.ticket === 2 ? 0.01 : (c.ticket === 1 ? 0.01 : 0));
+        delete c.prevTicket;
+        delete c.prevRate;
+    }
+
+    function applyFirstCostWithholding() {
+        if (!state.costs.length) return;
+        let c = state.costs[0];
+        if (c.ticket === 3) {
+            c.rate = getRate('platRate') || 0.075;
+            return;
+        }
+        c.prevTicket = c.ticket;
+        c.prevRate = c.rate;
+        c.ticket = 3;
+        c.rate = getRate('platRate') || 0.075;
+    }
+
+    function togglePlatform() {
+        state.usePlatform = !state.usePlatform;
+        const btn = document.getElementById('btnPlatform');
+        const wrap = document.getElementById('wrapPlatRate');
+        
+        if (state.usePlatform) {
+            btn.className = 'btn-toggle btn-purple';
+            btn.innerHTML = '已开启 代扣代缴';
+            btn.setAttribute('data-tip', '已开启：第一项成本已设为代扣代缴，税率与上方代扣税率一致。金额栏填承运人净额。关闭开关后恢复原票种');
+            wrap.classList.remove('is-hidden');
+            document.getElementById('wrapPlatInRate').classList.remove('is-hidden');
+            applyFirstCostWithholding();
+        } else {
+            btn.className = 'btn-toggle btn-gray';
+            btn.innerHTML = '已关闭 代扣代缴';
+            btn.setAttribute('data-tip', '开启后，第一项成本自动设为代扣代缴并带出代扣税率；金额栏填承运人净额。关闭后恢复原票种');
+            wrap.classList.add('is-hidden');
+            document.getElementById('wrapPlatInRate').classList.add('is-hidden');
+            state.costs.forEach(c => {
+                if (c.ticket !== 3) return;
+                restoreWithholdingTicket(c);
+            });
+        }
+        buildForms();
+        render();
+    }
+
+    function toggleRevInc(id) {
+        let r = state.revs.find(x => x.id === id);
+        r.inc = !r.inc;
+        r.rate = r.inc ? getRate('upstreamRate') : 0;
+        buildForms(); render();
+    }
+    
+    function toggleStamp(type, id) {
+        let arr = type === 'rev' ? state.revs : state.costs;
+        let item = arr.find(x => x.id === id);
+        item.stamp = !item.stamp;
+        buildForms(); render();
+    }
+
+    function toggleCostTicket(id) {
+        let c = state.costs.find(x => x.id === id);
+        if (!c) return;
+        if (c.ticket === 3) {
+            if (state.usePlatform) {
+                alert('请先关闭上方「代扣代缴」开关，才能改为其他票种。');
+                return;
+            }
+            restoreWithholdingTicket(c);
+            buildForms(); render();
+            return;
+        }
+        let maxState = state.usePlatform ? 4 : 3;
+        let prevTicket = c.ticket;
+        let prevRate = c.rate;
+        c.ticket = (c.ticket + 1) % maxState;
+        if (c.ticket === 3) {
+            c.prevTicket = prevTicket;
+            c.prevRate = prevRate;
+            c.rate = getRate('platRate') || 0.075;
+        } else if (c.ticket === 0) {
+            c.rate = 0;
+        } else if (c.ticket === 1) {
+            c.rate = 0.01;
+        } else if (c.ticket === 2) {
+            c.rate = (typeof prevRate === 'number' && prevTicket === 2) ? prevRate : 0.01;
+        }
+        
+        buildForms(); render();
+    }
+
+    function addRevRow() {
+        let upRate = getRate('upstreamRate') || 0.09;
+        state.revs.push({ id: state.nextId++, name: "新增收入", amt: 0, rate: upRate, inc: true, stamp: true });
+        buildForms(); render();
+    }
+    
+    function addCostRow() {
+        state.costs.push({ id: state.nextId++, name: "新增成本", amt: 0, rate: 0.01, ticket: 1, stamp: true });
+        buildForms(); render();
+    }
+    
+    function delRow(type, id) {
+        if(type === 'rev') state.revs = state.revs.filter(x => x.id !== id);
+        else {
+            state.costs = state.costs.filter(x => x.id !== id);
+            // 代扣代缴开启时删掉了代扣行：自动把新的第一行设为代扣，保持开关与列表一致
+            if (state.usePlatform && state.costs.length && !state.costs.some(c => c.ticket === 3)) applyFirstCostWithholding();
+        }
+        buildForms(); render();
+    }
+
+    function reverseCalcCost(id) {
+        let c = state.costs.find(x => x.id === id);
+        if (!c) return;
+        if (c.ticket === 3) {
+            let pRate = getRate('platRate');
+            let upRate = getRate('upstreamRate');
+            let raw = prompt(`【代扣代缴倒推】\n当前成本项目：${c.name}\n\n请输入承运人【净额】：`, c.amt);
+            if (raw === null || raw === '' || isNaN(raw)) return;
+            let net = parseFloat(raw);
+            if (pRate < 0 || pRate >= 1) {
+                alert('代扣税率必须在 0 到 1 之间');
+                return;
+            }
+            let gross = dRound(net / (1 - pRate));
+            let inRate = getRate('platInRate') || 0;
+            let excl = inRate > 0 ? dRound(gross / (1 + inRate)) : gross;
+            let inVatText = isSmall()
+                ? '小规模纳税人不得抵扣进项税额，营业成本按价税合计'
+                : (inRate > 0
+                    ? `按可抵扣进项税率 ${(inRate*100).toFixed(0)}% 计算进项税额 ${fmtMoney(dRound(gross - excl))} 元，营业成本 ${fmtMoney(excl)} 元`
+                    : '未取得扣税凭证，进项税额为 0，营业成本按价税合计');
+            if (confirm(`净额 ${fmtMoney(dRound(net))} 元\n价税合计 ${fmtMoney(gross)} ＝ 净额 ÷（1 − 代扣税率 ${(pRate*100).toFixed(2)}%）\n${inVatText}\n\n金额栏填入净额 ${fmtMoney(dRound(net))} 元？`)) {
+                updateVal('cost', id, 'amt', dRound(net));
+                buildForms();
+            }
+            return;
+        }
+        let raw = prompt(`【倒推价税合计】\n当前成本项目：${c.name}\n\n请输入不含税金额，系统按该项税率还原价税合计：`, c.amt);
+        if (raw === null || raw === '' || isNaN(raw)) return;
+        let excl = parseFloat(raw);
+        let rate = c.ticket === 0 ? 0 : (c.rate || 0);
+        let gross = rate > 0 ? dRound(excl * (1 + rate)) : dRound(excl);
+        if (confirm(`不含税 ${fmtMoney(dRound(excl))} 元\n价税合计 ${fmtMoney(gross)} ＝ 不含税 ×（1＋税率 ${(rate*100).toFixed(0)}%）\n\n是否填入价税合计？`)) {
+            updateVal('cost', id, 'amt', gross);
+            buildForms();
+        }
+    }
+
+    function getBreakevenRev() {
+        let qty = getQty();
+        let rates = {
+            state: state,
+            qty: qty,
+            pRate: getRate('platRate'),
+            platInRate: getRate('platInRate'),
+            surRate: getRate('surchargeRate'),
+            incRate: getRate('incomeRate'),
+            stampRate: getStampRate(),
+            upRate: getRate('upstreamRate') || 0,
+            small: isSmall(), rebateRate: getRate('rebateRate'), rebateSur: getVal('rebateIncludeSur') > 0
+        };
+        let upRate = rates.upRate;
+        if (!state.revs.length) return { noInvoice: 0, withInvoice: 0, rate: upRate };
+        let probe = calcTotals(rates);
+        if (probe.cashCost === 0 && state.revs.slice(1).every(r => r.amt === 0)) {
+            return { noInvoice: 0, withInvoice: 0, rate: upRate };
+        }
+
+        function trial(R, invoiceRate) {
+            return calcTotals(Object.assign({}, rates, {
+                forceFirst: { cash: R, inc: invoiceRate > 0, rate: invoiceRate }
+            }));
+        }
+
+        function findMinRev(invoiceRate) {
+            let lowCents = 0;
+            let highCents = Math.max(100, Math.ceil((probe.cashCost + 1) * 400));
+            let tHigh = trial(highCents / 100, invoiceRate);
+            while (tHigh.netProfit < 0 && highCents < 1e12) {
+                highCents = highCents * 2;
+                tHigh = trial(highCents / 100, invoiceRate);
+            }
+            if (tHigh.netProfit < 0) return highCents / 100;
+            let bestCents = highCents;
+            while (lowCents <= highCents) {
+                let midCents = Math.floor((lowCents + highCents) / 2);
+                if (trial(midCents / 100, invoiceRate).netProfit >= 0) {
+                    bestCents = midCents;
+                    highCents = midCents - 1;
+                } else {
+                    lowCents = midCents + 1;
+                }
+            }
+            return bestCents / 100;
+        }
+
+        return {
+            noInvoice: findMinRev(0),
+            withInvoice: findMinRev(upRate),
+            rate: upRate
+        };
+    }
+
+    function showBreakeven(e) {
+        if (e) e.stopPropagation();
+        hideAppTip();
+        closeGuide();
+        closeQuotePoints();
+        if (state.revs.length === 0) {
+            alert('请先添加一项收入，再进行保本测算');
+            return;
+        }
+        let res = getBreakevenRev();
+        let invExcl = res.rate > 0 ? dRound(res.withInvoice / (1 + res.rate)) : res.withInvoice;
+        let qty = getQty();
+        let qtyNote = '';
+        if (qty > 1) {
+            qtyNote = `<div class="be-sub">以上为 ${fmtInt(qty)} 倍合计 · 单价不开票 ${fmtMoney(dRound(res.noInvoice / qty))} / 开票金额 ${fmtMoney(dRound(res.withInvoice / qty))}</div>`;
+        }
+        let extra = state.revs.length > 1 ? `<div class="be-sub">按第一项收入测算保本，其余 ${state.revs.length - 1} 项收入已计入</div>` : '';
+        let cfgBase = {
+            qty: qty, pRate: getRate('platRate'), platInRate: getRate('platInRate'),
+            surRate: getRate('surchargeRate'), incRate: getRate('incomeRate'),
+            stampRate: getStampRate(), upRate: getRate('upstreamRate') || 0, small: isSmall(), rebateRate: getRate('rebateRate'), rebateSur: getVal('rebateIncludeSur') > 0
+        };
+        let tNo = calcTotals(Object.assign({}, cfgBase, {
+            forceFirst: { cash: res.noInvoice, inc: false, rate: 0 }
+        }));
+        let tInv = calcTotals(Object.assign({}, cfgBase, {
+            forceFirst: { cash: res.withInvoice, inc: true, rate: res.rate }
+        }));
+        let ratePct = (res.rate * 100).toFixed(2).replace(/\.00$/, '');
+        let box = document.getElementById('beBody');
+        let curCashRev = state.revs.reduce((s, r) => s + splitRev(r, qty).cash, 0);
+        curCashRev = dRound(curCashRev);
+        let first = state.costs[0];
+        let card2;
+        if (!(curCashRev > 0)) {
+            card2 = noDataCard('请先在左侧填写营业收入');
+        } else if (!first) {
+            card2 = noDataCard('没有可反推的司机运费行');
+        } else {
+            let cap = findMaxFreight(curCashRev);
+            let unitName = first.ticket === 3 ? '单价上限（净额）' : '单价上限';
+            if (cap == null) {
+                let t0 = calcTotalsWithFreight(curCashRev, 0);
+                card2 = `<section class="qp-card qp-card--warn">
+                    <div class="qp-card-hd"><span class="qp-card-no">②</span><span class="qp-card-title">收入固定 → 司机运费上限</span></div>
+                    <p class="qp-card-desc">按收入栏当前含税收入 ${fmtMoney(curCashRev)} 元反推「${escapeHtml(first.name)}」最多能付多少，再高即亏；其余成本行保持不变</p>
+                    <div class="qp-line"><span class="qp-line-k">运费空间</span><span class="qp-line-v"><b class="qp-pts is-neg">无</b><small class="qp-amt">此收入下无运费空间</small></span></div>
+                    <div class="qp-line"><span class="qp-line-k">当前亏损</span><span class="qp-line-v"><b class="qp-pts is-neg">${fmtMoney(t0.netProfit)}</b><small class="qp-amt">即使运费为 0 仍亏</small></span></div>
+                </section>`;
+            } else {
+                let capT = calcTotalsWithFreight(curCashRev, cap);
+                let capCash = splitCost(Object.assign({}, first, { amt: cap }), qty, getRate('platRate'), getRate('platInRate')).cash;
+                let gap = dRound(cap - first.amt);
+                card2 = `<section class="qp-card qp-card--warn">
+                    <div class="qp-card-hd"><span class="qp-card-no">②</span><span class="qp-card-title">收入固定 → 司机运费上限</span></div>
+                    <p class="qp-card-desc">按收入栏当前含税收入 ${fmtMoney(curCashRev)} 元反推「${escapeHtml(first.name)}」最多能付多少，再高即亏；其余成本行保持不变</p>
+                    <div class="qp-line"><span class="qp-line-k">${unitName}</span><span class="qp-line-v"><b class="qp-pts">${fmtMoney(cap)}</b><small class="qp-amt">${first.ticket === 3 ? '单价 × 数量后含税支出 ' + fmtMoney(capCash) + ' 元' : '当前单价 ' + fmtMoney(first.amt) + ' 元' + (qty > 1 ? '；单价 × 数量后 ' + fmtMoney(capCash) + ' 元' : '')}</small></span></div>
+                    <div class="qp-line"><span class="qp-line-k">较当前（单价）</span><span class="qp-line-v"><b class="qp-pts ${gap >= 0 ? 'is-ok' : 'is-neg'}">${fmtMoney(Math.abs(gap))}</b><small class="qp-amt">${gap >= 0 ? '还可上浮' : '需下调'} 元</small></span></div>
+                    <div class="qp-line"><span class="qp-line-k">此时现金净流量</span><span class="qp-line-v"><b class="qp-pts is-ok">${fmtMoney(capT.netProfit)}</b><small class="qp-amt">含税支出合计 ${fmtMoney(capT.cashCost)} 元；再高 0.01 元则为负</small></span></div>
+                </section>`;
+            }
+        }
+        let curPreRebate = calcTotals({
+            qty: getQty(), pRate: getRate('platRate'), platInRate: getRate('platInRate'),
+            surRate: getRate('surchargeRate'), incRate: getRate('incomeRate'),
+            stampRate: getStampRate(), upRate: getRate('upstreamRate') || 0, small: isSmall(),
+            rebateRate: getRebateRate(), rebateSur: getVal('rebateIncludeSur') > 0
+        }).preRebateCash;
+        if (box) {
+            box.innerHTML = `<div class="qp-grid">
+                <section class="qp-card">
+                    <div class="qp-card-hd"><span class="qp-card-no">①</span><span class="qp-card-title">支出固定 → 保本收入</span></div>
+                    <p class="qp-card-desc">按当前全部营业成本反推：收入至少要收到多少才不亏${qty > 1 ? `（${fmtInt(qty)} 倍合计）` : ''}</p>
+                    <div class="qp-line"><span class="qp-line-k">不开票应收</span><span class="qp-line-v"><b class="qp-pts">${fmtMoney(res.noInvoice)}</b><small class="qp-amt">此时现金净流量 ${fmtMoney(tNo.netProfit)} 元</small></span></div>
+                    <div class="qp-line"><span class="qp-line-k">开票金额</span><span class="qp-line-v"><b class="qp-pts">${fmtMoney(res.withInvoice)}</b><small class="qp-amt">营业收入 ${fmtMoney(invExcl)} 元 ＝ 含税销售额 ÷（1＋${rateLabel()} ${ratePct}%）</small></span></div>
+                    <div class="qp-line"><span class="qp-line-k">开票时现金净流量</span><span class="qp-line-v"><b class="qp-pts">${fmtMoney(tInv.netProfit)}</b><small class="qp-amt">再低 0.01 元则为负</small></span></div>
+                    ${qtyNote ? `<p class="qp-foot">${qtyNote.replace(/<[^>]+>/g, '')}</p>` : ''}
+                    ${extra ? `<p class="qp-foot">${extra.replace(/<[^>]+>/g, '')}</p>` : ''}
+                </section>
+                ${card2}
+            </div>
+            <p class="qp-foot">两组互为对照：把第二组的运费上限填回页面后，第一组的保本收入应等于当前收入。</p>
+            ${rebateNote() ? `<p class="qp-foot" style="color:#b45309;font-weight:600">⚠ ${rebateNote()}按当前页面数据，返款前现金余缺为 ${fmtMoney(curPreRebate)} 元。</p>` : ''}`;
+        }
+        let mask = document.getElementById('beMask');
+        if (mask) mask.classList.add('show');
+    }
+
+    function buildForms() {
+        let revHtml = '';
+        state.revs.forEach((r, idx) => {
+            let incClass = r.inc ? "btn-green" : "btn-gray";
+            let incText = r.inc ? "开票" : "不开票";
+            let stpClass = r.stamp ? "btn-stamp" : "btn-gray";
+            let stpText = r.stamp ? "印花" : "免印花";
+            let rateHighlightClass = idx === 0 ? "num-input highlight-linked" : "num-input";
+            let delBtn = state.revs.length > 1 ? `<button class="btn-del" onclick="delRow('rev', ${r.id})" data-tip="删除该项收入">✖</button>` : '';
+
+            revHtml += `
+                <div class="list-row">
+                    <input class="name-input" type="text" value="${escapeAttr(r.name)}" oninput="updateVal('rev', ${r.id}, 'name', this.value)" data-tip="收入项目名称，过长时输入框自动加宽">
+                    <input class="num-input" type="number" value="${r.amt}" oninput="updateVal('rev', ${r.id}, 'amt', this.value)" data-tip="${r.inc ? '价税合计单价' : '不开票时的实收单价'}">
+                    <span class="pct-field"><input class="${rateHighlightClass}" type="number" value="${toPct(r.rate)}" step="0.1" ${r.inc?'':'readonly'} oninput="updateVal('rev', ${r.id}, 'rate', this.value)" data-tip="${r.inc ? (isSmall() ? '征收率，与上方征收率联动（第一项）' : '销项税率，第一项与上方销项税率联动') : '不开票不计提销项税额，税率为 0'}"><span class="pct-mark">%</span></span>
+                    <button class="btn-toggle ${incClass}" onclick="toggleRevInc(${r.id})" data-tip="${r.inc ? '当前按开具增值税发票（含税销售额）。点击改为不开票' : '当前不开票，不计提销项税额。仅适用于免税或无需计税场景；点击改为开具增值税发票'}">${incText}</button>
+                    <button class="btn-toggle ${stpClass}" onclick="toggleStamp('rev', ${r.id})" data-tip="${r.stamp ? '已计入印花税计税依据。点击改为不征印花税' : '不计入印花税计税依据。点击改为计征'}">${stpText}</button>
+                    ${delBtn}
+                </div>`;
+        });
+        document.getElementById('revContainer').innerHTML = revHtml;
+
+        let costHtml = '';
+        state.costs.forEach((c, idx) => {
+            let tClass, tText = "";
+            if(c.ticket === 0) { tClass = "btn-red"; tText = "无票"; }
+            else if(c.ticket === 1) { tClass = "btn-blue"; tText = "普票"; }
+            else if(c.ticket === 2) { tClass = "btn-green"; tText = "专票"; }
+            else { tClass = "btn-purple"; tText = "代扣"; }
+            
+            let stpClass = c.stamp ? "btn-stamp" : "btn-gray";
+            let stpText = c.stamp ? "印花" : "免印花";
+            let costRateHighlight = (c.ticket === 3) ? "num-input highlight-linked" : "num-input";
+            let costRatePct = toPct(c.ticket === 3 ? getRate('platRate') : c.rate);
+            let costRateTip = c.ticket === 3
+                ? '代扣代缴税率（只读，请改上方代扣税率）。进项税额按上方「可抵扣进项税率」计算，不是按本税率'
+                : (c.ticket === 1
+                    ? '普通发票税率：不得抵扣进项税额，仅用于按不含税金额计征印花税'
+                    : (c.ticket === 2 ? (isSmall() ? '专用发票税率：小规模纳税人仍不得抵扣进项税额' : '专用发票进项税率') : '无票无税率'));
+            let ticketTip = c.ticket === 0 ? '无票：不得抵扣进项税额，亦不得在企业所得税前扣除。点击切换票种'
+                : (c.ticket === 1 ? '普通发票：不得抵扣进项税额。点击切换票种'
+                : (c.ticket === 2 ? (isSmall() ? '专用发票：小规模纳税人不得抵扣进项税额。点击切换票种' : '专用发票：可抵扣进项税额。点击切换票种')
+                : '代扣代缴：金额栏填承运人净额，进项按上方「可抵扣进项税率」抵扣。请先关闭上方代扣代缴开关，才能改为其他票种'));
+            let costDelBtn = state.costs.length > 1 ? `<button class="btn-del" onclick="delRow('cost', ${c.id})" data-tip="删除该项成本">✖</button>` : '';
+            
+            costHtml += `
+                <div class="list-row">
+                    <input class="name-input" type="text" value="${escapeAttr(c.name)}" oninput="updateVal('cost', ${c.id}, 'name', this.value)" data-tip="成本项目名称，过长时输入框自动加宽">
+                    <input class="num-input" type="number" value="${c.amt}" oninput="updateVal('cost', ${c.id}, 'amt', this.value)" ondblclick="reverseCalcCost(${c.id})" data-tip="${c.ticket === 3 ? '填承运人净额单价。双击可按净额倒推' : '填价税合计单价。双击可按不含税金额倒推填入'}">
+                    <span class="pct-field"><input class="${costRateHighlight}" type="number" value="${costRatePct}" step="0.1" ${c.ticket===3?'readonly':''} oninput="updateVal('cost', ${c.id}, 'rate', this.value)" data-tip="${costRateTip}"><span class="pct-mark">%</span></span>
+                    <button class="btn-toggle ${tClass}" onclick="toggleCostTicket(${c.id})" data-tip="${ticketTip}">${tText}</button>
+                    <button class="btn-toggle ${stpClass}" onclick="toggleStamp('cost', ${c.id})" data-tip="${c.stamp ? '已计入印花税计税依据。点击改为不征印花税' : '不计入印花税计税依据。点击改为计征'}">${stpText}</button>
+                    ${costDelBtn}
+                </div>`;
+        });
+        document.getElementById('costContainer').innerHTML = costHtml;
+        document.querySelectorAll('.name-input').forEach(fitNameWidth);
+    }
+
+    function render() {
+        let qty = getQty();
+        let pRate = getRate('platRate');
+        let surRate = getRate('surchargeRate');
+        let incRate = getRate('incomeRate');
+        let stampRate = getStampRate();
+        let upRate = getRate('upstreamRate');
+        let platInRate = getRate('platInRate') || 0;
+
+        let totals = {
+            cashRev: 0, revExcl: 0, outVat: 0,
+            cashCost: 0, costExcl: 0, taxDeduct: 0, inVat: 0,
+            stampBase: 0,
+            revsHtml: '', revExclHtml: '',
+            costHtml: '', costExclHtml: '',
+            revCashNums: [], revExclNums: [], costCashNums: [], costExclNums: [],
+            revExclItems: [], outVatItems: [], costExclItems: [], inVatItems: [],
+            stampItems: [], taxDeductItems: []
+        };
+
+        state.revs.forEach(r => {
+            let s = splitRev(r, qty);
+            let cash = s.cash, excl = s.excl, outVat = s.outVat;
+            totals.cashRev += cash;
+            totals.revExcl += excl;
+            totals.outVat += outVat;
+            if(r.stamp) {
+                totals.stampBase += excl;
+                totals.stampItems.push({ name: r.name + '计税依据', num: fmtFig(excl) });
+            }
+
+            totals.revCashNums.push(fmtMoney(cash));
+            totals.revExclNums.push(fmtFig(excl));
+            totals.revExclItems.push(r.inc && r.rate > 0
+                ? { name: r.name + '营业收入', num: `${fmtFig(cash)} ÷ ${(1 + r.rate).toFixed(2)} ＝ ${fmtFig(excl)}` }
+                : { name: r.name + (r.inc ? '营业收入' : '实收'), num: fmtFig(cash) });
+            totals.outVatItems.push(r.rate > 0
+                ? { name: r.name + (isSmall() ? '应纳税额' : '销项税额'), num: `${fmtFig(cash)} − ${fmtFig(excl)} ＝ ${fmtFig(outVat)}` }
+                : { name: r.name + (isSmall() ? '应纳税额' : '销项税额'), num: fmtFig(0) });
+
+            totals.revsHtml += `
+                <div class="row-item sub-row"${tipAttr(r.inc
+                    ? '含税收入 = 单价 × 数量。本栏按开票实收，不拆增值税。'
+                    : '实收 = 单价 × 数量。不开票不计提销项税额，流入等于实收。')}>
+                    <span class="row-label">📥 ${escapeHtml(r.name)}${r.inc ? '（含税销售额）' : '（实收）'}</span>
+                    <span class="row-detail">${r.inc ? '开票金额' : '不开票实收'}</span>
+                    <span class="row-value sub-val">+${fmtMoney(cash)}</span>
+                </div>`;
+            totals.revExclHtml += `
+                <div class="row-item sub-row"${tipAttr(r.inc && r.rate > 0
+                    ? '营业收入 = 含税销售额 ÷（1＋' + rateLabel() + '）。分母是税率不是税额。'
+                    : '不开票时营业收入 = 实收')}>
+                    <span class="row-label">${escapeHtml(r.name)}（营业收入）</span>
+                    <span class="row-detail">${r.inc && r.rate > 0
+                        ? dual('含税销售额 ÷（1＋' + rateLabel() + '）', `${fmtMoney(cash)} ÷ ${(1 + r.rate).toFixed(2)}`)
+                        : dual('不开票时营业收入等于实收', fmtMoney(cash))}</span>
+                    <span class="row-value sub-val">${fmtMoney(excl)}</span>
+                </div>`;
+        });
+
+        state.costs.forEach(c => {
+            let s = splitCost(c, qty, pRate, platInRate);
+            let cash = s.cash, excl = s.excl, inVat = s.inVat, costDeduct = s.costDeduct, taxDeduct = s.taxDeduct;
+            let ticketStr = "专用发票（含税支出）";
+            
+            if(c.ticket === 3) {
+                totals.costHtml += `
+                    <div class="row-item sub-row"${tipAttr('含税支出 = 净额 ÷（1 − 代扣税率）。金额栏填承运人净额，本栏为还原后的实付。')}>
+                        <span class="row-label">🚛 ${escapeHtml(c.name)}（含税支出）</span>
+                        <span class="row-detail">${dual('金额栏为净额，还原为含税支出', fmtMoney(cash))}</span>
+                        <span class="row-value sub-val">−${fmtMoney(cash)}</span>
+                    </div>
+                    <div class="row-item sub-row"${tipAttr('含税支出 = 净额 ÷（1 − 代扣税率）')}>
+                        <span class="row-label">代扣还原</span>
+                        <span class="row-detail">${dual('净额 ÷（1 − 代扣税率）', `${fmtMoney(dRound(c.amt * qty))} ÷ ${(1 - pRate).toFixed(3)}`)}</span>
+                        <span class="row-value sub-val">${fmtMoney(cash)}</span>
+                    </div>`;
+            } else {
+                if(c.ticket === 2) {
+                    ticketStr = "专用发票（含税支出）";
+                } else if (c.ticket === 1) {
+                    ticketStr = "普通发票（含税支出）";
+                } else {
+                    ticketStr = "无票（含税支出）";
+                }
+                totals.costHtml += `
+                    <div class="row-item sub-row"${tipAttr('含税支出 = 单价 × 数量。现金收付不区分进项能否抵扣，按实付列示。')}>
+                        <span class="row-label">🤝 ${escapeHtml(c.name)}（含税支出）</span>
+                        <span class="row-detail">${ticketStr}</span>
+                        <span class="row-value sub-val">−${fmtMoney(cash)}</span>
+                    </div>`;
+            }
+
+            totals.cashCost += cash;
+            totals.costExcl += costDeduct;
+            totals.inVat += inVat;
+            totals.taxDeduct += taxDeduct;
+            if(c.stamp) {
+                totals.stampBase += s.stampExcl;
+                totals.stampItems.push({ name: c.name + '计税依据', num: fmtFig(s.stampExcl) });
+            }
+
+            let costCn, costNum;
+            if (isSmall()) {
+                costCn = '小规模纳税人不能抵扣进项，营业成本等于价税合计';
+                costNum = fmtFig(cash);
+            } else if (c.ticket === 3) {
+                costCn = platInRate > 0
+                    ? '含税支出 ÷（1＋可抵扣进项税率）；进项按实际可抵扣税率拆分，不是按代扣税率'
+                    : '无扣税凭证，代扣成本不得抵扣进项，营业成本按价税合计';
+                costNum = platInRate > 0
+                    ? `${fmtFig(cash)} ÷ ${(1 + platInRate).toFixed(2)} ＝ ${fmtFig(costDeduct)}`
+                    : fmtFig(cash);
+            } else if (inVat > 0 && c.rate > 0) {
+                costCn = '含税支出 ÷（1＋进项税率）';
+                costNum = `${fmtFig(cash)} ÷ ${(1 + c.rate).toFixed(2)} ＝ ${fmtFig(costDeduct)}`;
+            } else {
+                costCn = c.ticket === 1 ? '普通发票不得抵扣进项，营业成本按价税合计' : '无票不得抵扣进项，营业成本按实付金额';
+                costNum = fmtFig(cash);
+            }
+            totals.costExclHtml += `
+                <div class="row-item sub-row"${tipAttr(costCn)}>
+                    <span class="row-label">${escapeHtml(c.name)}（营业成本）</span>
+                    <span class="row-detail">${dual(costCn, costNum)}</span>
+                    <span class="row-value sub-val">${fmtMoney(costDeduct)}</span>
+                </div>`;
+            totals.costCashNums.push(fmtMoney(cash));
+            totals.costExclNums.push(fmtFig(costDeduct));
+            totals.costExclItems.push({ name: c.name + '营业成本', num: costNum });
+            totals.inVatItems.push(inVat > 0
+                ? { name: c.name + '进项税额', num: `${fmtFig(cash)} − ${fmtFig(excl)} ＝ ${fmtFig(inVat)}` }
+                : { name: c.name + '进项税额', num: fmtFig(0) });
+            if (taxDeduct > 0) {
+                totals.taxDeductItems.push({
+                    name: c.name + '税前扣除',
+                    num: (c.ticket === 2 || c.ticket === 3) ? fmtFig(excl) : fmtFig(cash)
+                });
+            }
+        });
+
+        totals.cashRev = dRound(totals.cashRev); totals.revExcl = dRound(totals.revExcl); totals.outVat = dRound(totals.outVat);
+        totals.cashCost = dRound(totals.cashCost); totals.costExcl = dRound(totals.costExcl); totals.taxDeduct = dRound(totals.taxDeduct);
+        totals.inVat = dRound(totals.inVat); totals.stampBase = dRound(totals.stampBase);
+
+        // 销项不够抵进项时：未抵扣进项税额计入营业成本（不得确认为利润）
+        let vat = vatSettle(totals.outVat, totals.inVat);
+        let unusedVat = vat.unusedVat;
+        let payVat = vat.payVat;
+        if (unusedVat > 0) {
+            totals.taxDeduct = dRound(totals.taxDeduct + unusedVat);
+            totals.costExcl = dRound(totals.costExcl + unusedVat);
+            totals.costExclNums.push(fmtFig(unusedVat));
+            totals.costExclItems.push({ name: '未抵扣进项税额', num: `${fmtFig(totals.inVat)} − ${fmtFig(totals.outVat)} ＝ ${fmtFig(unusedVat)}` });
+            totals.taxDeductItems.push({ name: '未抵扣进项税额', num: fmtFig(unusedVat) });
+            totals.costExclHtml += `
+                <div class="row-item sub-row"${tipAttr('未抵扣进项税额 = 进项税额 − 销项税额。本单未抵完部分计入营业成本，不得确认为利润。单笔核算直接计入当期成本，不跨期结转。')}>
+                    <span class="row-label">未抵扣进项税额计入成本</span>
+                    <span class="row-detail">${dual('进项税额 − 销项税额；本单未抵完部分计入营业成本', `${fmtFig(totals.inVat)} − ${fmtFig(totals.outVat)}`)}</span>
+                    <span class="row-value sub-val">${fmtMoney(unusedVat)}</span>
+                </div>`;
+        }
+        let sur = dRound(payVat * surRate);
+        let stamp = dRound(totals.stampBase * stampRate);
+        let taxR = settleTax(payVat, sur, stamp, {
+            revExcl: totals.revExcl, taxDeduct: totals.taxDeduct, costExcl: totals.costExcl, cashRev: totals.cashRev, cashCost: totals.cashCost,
+            incRate: incRate, surRate: surRate, rebateRate: getRebateRate(), rebateSur: getVal('rebateIncludeSur') > 0
+        });
+        let taxableInc = taxR.taxableInc, incTax = taxR.incTax, totalTax = taxR.totalTax, taxAdd = taxR.taxAdd;
+        let cashMargin = taxR.cashMargin, netProfit = taxR.netProfit, profitBeforeTax = taxR.profitBeforeTax, f2Profit = taxR.f2Profit;
+        let rebateRate = getRebateRate(), rebateOn = rebateRate > 0;
+        let rebateVat = taxR.rebateVat, rebateSur = taxR.rebateSur, rebateTotal = taxR.rebateTotal;
+        let preTaxCashOut = taxR.preTaxCashOut, preRebateCash = taxR.preRebateCash;
+        let rebateMonths = Math.max(0, Math.round(getVal('rebateMonths') || 0));
+        syncRebateUi();
+        let chk = calcTotals({
+            qty: qty, pRate: pRate, platInRate: platInRate, surRate: surRate, incRate: incRate,
+            stampRate: stampRate, upRate: upRate || 0, small: isSmall(), rebateRate: getRate('rebateRate'), rebateSur: getVal('rebateIncludeSur') > 0
+        });
+        if (Math.abs(chk.netProfit - netProfit) >= 0.01 || Math.abs(chk.f2Profit - f2Profit) >= 0.01) {
+            console.error('核算内核与报表不一致', { chk: chk.netProfit, netProfit: netProfit, chk2: chk.f2Profit, f2Profit: f2Profit });
+        }
+        let vatBurden = totals.revExcl > 0 ? ((payVat / totals.revExcl) * 100).toFixed(2) : '—';
+        let realBurden = totals.revExcl > 0 ? ((totalTax / totals.revExcl) * 100).toFixed(2) : '—';
+        let costExclNum = totals.costExclNums.join(' ＋ ') || fmtFig(0);
+        let revCashNum = totals.revCashNums.join(' ＋ ') || fmtMoney(0);
+        let revExclNum = totals.revExclNums.join(' ＋ ') || fmtFig(0);
+        let costCashNum = totals.costCashNums.join(' ＋ ') || fmtMoney(0);
+        let stampNum = totals.stampItems.length
+            ? `（${totals.stampItems.map(it => it.num).join(' ＋ ')} ＝ ${fmtFig(totals.stampBase)}）× ${stampPermyriad(stampRate)}‱ ＝ ${fmtFig(stamp)}`
+            : fmtFig(0);
+        let taxAddNum = `${fmtFig(sur)} ＋ ${fmtFig(stamp)}`;
+        let surNum = `${fmtFig(payVat)} × ${(surRate * 100).toFixed(0)}% ＝ ${fmtFig(sur)}`;
+        let cashMarginNum = `${fmtFig(totals.cashRev)} − ${fmtFig(totals.cashCost)}`;
+        let cashProfitNum = rebateOn
+            ? `${fmtFig(cashMargin)} − ${fmtFig(preTaxCashOut)} ＋ ${fmtFig(rebateTotal)} − ${fmtFig(incTax)}`
+            : `${fmtFig(cashMargin)} − ${fmtFig(payVat)} − ${fmtFig(taxAdd)} − ${fmtFig(incTax)}`;
+        let profitBeforeTaxNum = rebateOn
+            ? `${fmtFig(totals.revExcl)} − ${fmtFig(totals.costExcl)} − ${fmtFig(taxAdd)} ＋ ${fmtFig(rebateTotal)}`
+            : `${fmtFig(totals.revExcl)} − ${fmtFig(totals.costExcl)} − ${fmtFig(taxAdd)}`;
+        let pnlProfitNum = `${fmtFig(profitBeforeTax)} − ${fmtFig(incTax)}`;
+        let deductDiffers = Math.abs(totals.taxDeduct - totals.costExcl) >= 0.01;
+        let incCn = (deductDiffers
+            ? '所得税费用 =（营业收入 − 可税前扣除成本 − 税金及附加）× 企业所得税率；可税前扣除成本已剔除无票项，应纳税所得额为负时不征'
+            : '所得税费用 =（营业收入 − 营业成本 − 税金及附加）× 企业所得税率；应纳税所得额为负时不征')
+            + (rebateOn ? '。有奖补时：营业收入 − 可税前扣除成本 − 净附加税费 − 印花税 ＋ 增值税奖补' : '');
+        let deductLabel = deductDiffers ? '可税前扣除成本' : '营业成本';
+        let incBase = deductDiffers ? totals.taxDeduct : totals.costExcl;
+        let incTaxBaseNum = rebateOn
+            ? `${fmtFig(totals.revExcl)} − ${fmtFig(incBase)} − ${fmtFig(taxR.netSur)} − ${fmtFig(stamp)} ＋ ${fmtFig(rebateVat)} ＝ ${fmtFig(taxableInc)}`
+            : `${fmtFig(totals.revExcl)} − ${fmtFig(incBase)} − ${fmtFig(taxAdd)} ＝ ${fmtFig(taxableInc)}`;
+        let incNum = taxableInc > 0
+            ? `（${incTaxBaseNum}）× ${(incRate * 100).toFixed(0)}% ＝ ${fmtFig(incTax)}`
+            : `（${incTaxBaseNum}）＝ ${fmtFig(0)}`;
+        let vatPayCn = unusedVat > 0
+            ? '应交增值税 = 销项税额 − 进项税额；进项大于销项时本期应交为 0'
+            : '应交增值税 = 销项税额 − 进项税额';
+        let vatPayNum = unusedVat > 0
+            ? `${fmtFig(totals.outVat)} − ${fmtFig(totals.inVat)} ＝ ${fmtFig(0)}`
+            : `${fmtFig(totals.outVat)} − ${fmtFig(totals.inVat)} ＝ ${fmtFig(payVat)}`;
+
+        let deductChip = deductDiffers
+            ? chipHtml('base', '税前扣除', '企业所得税税前扣除 = 专用发票、代扣代缴（有扣税凭证）按不含税金额 ＋ 普通发票按价税合计；无票不得扣除', (totals.taxDeductItems.length ? totals.taxDeductItems.map(it => it.num).join(' ＋ ') + ` ＝ ${fmtFig(totals.taxDeduct)}` : `可扣除成本合计 ＝ ${fmtFig(0)}`), fmtMoney(totals.taxDeduct), false, totals.taxDeductItems)
+            : '';
+        let rebatePctText = (rebateRate * 100).toFixed(2).replace(/\.?0+$/, '');
+        let rebateRaw = dRound(totals.revExcl * rebateRate);
+        let rebateTip = '增值税奖补 = 营业收入 × 奖补比例，以实缴增值税为上限' + (getVal('rebateIncludeSur') > 0 ? '；附加税费按返还的增值税 × 附加税费率同返' : '；附加税费不返');
+        let rebateNum = `${fmtFig(totals.revExcl)} × ${rebatePctText}% ＝ ${fmtFig(rebateRaw)}` + (rebateRaw > payVat ? `，超过实缴 ${fmtFig(payVat)}，按实缴计` : '') + ` ＝ ${fmtFig(rebateVat)}` + (rebateSur > 0 ? ' ＋ 附加 ' + fmtFig(rebateSur) : '');
+        let unusedChip = unusedVat > 0
+            ? chipHtml('tax', '未抵扣进项税额', '未抵扣进项税额 = 进项税额 − 销项税额；本单未抵完部分直接计入当期成本，不跨期结转', `${fmtFig(totals.inVat)} − ${fmtFig(totals.outVat)} ＝ ${fmtFig(unusedVat)}`, fmtMoney(unusedVat), false)
+            : '';
+        let revExclJoin = totals.revExclNums.join(' ＋ ') + (totals.revExclNums.length > 1 ? ` ＝ ${fmtFig(totals.revExcl)}` : '');
+        let costExclJoin = totals.costExclNums.join(' ＋ ') + (totals.costExclNums.length > 1 ? ` ＝ ${fmtFig(totals.costExcl)}` : '');
+        let outVatJoin = totals.outVatItems.map(it => it.num.split(' ＝ ').pop()).join(' ＋ ');
+        if (totals.outVatItems.length > 1) outVatJoin += ` ＝ ${fmtFig(totals.outVat)}`;
+        else if (totals.outVatItems.length === 1) outVatJoin = totals.outVatItems[0].num;
+        let inVatJoin = totals.inVatItems.map(it => it.num.includes('＝') ? it.num.split(' ＝ ').pop() : it.num).join(' ＋ ');
+        if (totals.inVatItems.length > 1) inVatJoin += ` ＝ ${fmtFig(totals.inVat)}`;
+        else if (totals.inVatItems.length === 1) inVatJoin = totals.inVatItems[0].num;
+
+        let baseStrip = `
+                <div class="strip-block">
+                    <div class="strip-head">利润表项目 · 只计算一次</div>
+                    <div class="tax-strip">
+                        ${chipHtml('base', '营业收入', isSmall() ? '营业收入 = 含税销售额 ÷（1＋征收率）。不开票时：营业收入 = 实收' : '营业收入 = 含税销售额 ÷（1＋销项税率）。分母是税率不是税额。不开票时：营业收入 = 实收', revExclJoin, fmtMoney(totals.revExcl), false, totals.revExclItems)}
+                        ${chipHtml('base cost', '营业成本', isSmall() ? '营业成本 = 价税合计（小规模纳税人不得抵扣进项税额）' : '营业成本 = 专用发票、有扣税凭证的代扣代缴按不含税金额；普通发票、无票及无可抵扣凭证的代扣代缴按价税合计', costExclJoin, fmtMoney(totals.costExcl), false, totals.costExclItems)}
+                        ${deductChip}
+                    </div>
+                </div>`;
+        let taxStrip = `
+                <div class="strip-block">
+                    <div class="strip-head">税费项目 · 引用上方结果</div>
+                    <div class="tax-strip">
+                        ${chipHtml('tax', isSmall() ? '应纳税额' : '销项税额', isSmall() ? '应纳税额 = 含税销售额 − 营业收入（按征收率）' : '销项税额 = 含税销售额 − 营业收入', outVatJoin, fmtMoney(totals.outVat), false, totals.outVatItems)}
+                        ${chipHtml('tax', '进项税额', isSmall() ? '进项税额 = 0（小规模纳税人不得抵扣进项税额）' : '进项税额 = 专用发票按票面税额、代扣代缴按「可抵扣进项税率」计算；普通发票、无票不得抵扣', inVatJoin, fmtMoney(totals.inVat), false, totals.inVatItems)}
+                        ${chipHtml('tax', '应交增值税', isSmall() ? '应交增值税 = 应纳税额（小规模纳税人不得抵扣进项税额）' : vatPayCn, vatPayNum, fmtMoney(payVat), true)}
+                        ${unusedChip}
+                        ${chipHtml('tax', '附加税费', '附加税费 = 应交增值税 × 附加税费率', `${fmtFig(payVat)} × ${(surRate * 100).toFixed(0)}% ＝ ${fmtFig(sur)}`, fmtMoney(sur), true)}
+                        ${chipHtml('tax', '印花税', '印花税 = 勾选项目计税依据合计 × 印花税率', stampNum, fmtMoney(stamp), true, totals.stampItems)}
+                        ${chipHtml('tax', '所得税费用', incCn, incNum, fmtMoney(incTax), true)}
+                        ${rebateOn ? chipHtml('base', '财政奖补返还', rebateTip, rebateNum, '+' + fmtMoney(rebateTotal), false) : ''}
+                        ${rebateOn ? chipHtml('tax', '最终实缴税费', '返款到位后的净税费 = 实缴增值税 − 增值税奖补 ＋ 附加税费 − 附加返还 ＋ 印花税 ＋ 所得税', `${fmtFig(payVat)} − ${fmtFig(rebateVat)} ＋ ${fmtFig(sur)} − ${fmtFig(rebateSur)} ＋ ${fmtFig(stamp)} ＋ ${fmtFig(incTax)} ＝ ${fmtFig(totalTax)}`, fmtMoney(totalTax), true) : ''}
+                    </div>
+                </div>`;
+
+        let reportHtml = `
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 单笔业务成本核算（${taxpayerName()} · 现金收付 VS 利润表）</h2>
+                    <div class="order-badge">
+                        <span class="tag">${taxpayerName()}</span>
+                        <span class="tag tone-qty">数量 ${fmtInt(qty)}</span>
+                        <span class="tag tone-sur">附加税费 ${(surRate*100).toFixed(0)}%</span>
+                        <span class="tag tone-inc">企业所得税率 ${(incRate*100).toFixed(0)}%</span>
+                        <span class="tag tone-stamp">印花税 ${stampPermyriad(stampRate)}‱</span>
+                        ${rebateOn ? `<span class="tag tone-sur" data-tip="增值税先交后返：按营业收入计算的奖补比例，以实缴增值税为上限">奖补 ${rebatePctText}%${rebateMonths > 0 ? ' · ' + rebateMonths + '个月返' : ''}${getVal('rebateIncludeSur') > 0 ? ' · 附加同返' : ''}</span>` : ''}
+                    </div>
+                </div>
+                ${baseStrip}
+                ${taxStrip}
+                <div class="split-panel">
+                    <div class="panel panel-cash">
+                        <div class="panel-title"${tipAttr('按实收实付列示含税金额。增值税现金要付，利润表不列。假设本期计提的税费均于当期缴纳。')}>💰 现金收付 <span class="badge">含税口径</span></div>
+                        <div class="panel-assume">假设本期计提的税费均于当期缴纳（实缴增值税、实缴税金及附加、实缴所得税）。未实际缴纳时现金不会流出。</div>
+                        <div class="block-positive">
+                            <div class="block-label"${tipAttr('客户支付的款项。开票为含税销售额（开票金额），不开票为实收。')}>⬆ 含税收入</div>
+                            ${totals.revsHtml}
+                            <div class="row-item row-total"${tipAttr('含税收入合计 = 各项含税收入相加')}>
+                                <span class="row-label">含税收入合计</span>
+                                <span class="row-detail">${dual('各项含税收入相加', revCashNum)}</span>
+                                <span class="row-value positive">+${fmtMoney(totals.cashRev)}</span>
+                            </div>
+                        </div>
+                        <div class="block-negative">
+                            <div class="block-label"${tipAttr('支付给承运人、居间人等的款项。开票为含税支出，代扣为净额还原后的含税支出。')}>⬇ 含税支出</div>
+                            ${totals.costHtml}
+                            <div class="row-item row-total"${tipAttr('含税支出合计 = 各项含税支出相加')}>
+                                <span class="row-label">含税支出合计</span>
+                                <span class="row-detail">${dual('各项含税支出相加', costCashNum)}</span>
+                                <span class="row-value negative">−${fmtMoney(totals.cashCost)}</span>
+                            </div>
+                        </div>
+                        <div class="block-tax">
+                            <div class="block-label"${tipAttr('增值税是价外税：假设当期实缴。利润表不列增值税。本栏不并入税金及附加。')}>⬇ 实缴增值税</div>
+                            <div class="row-item sub-row"${tipAttr(vatPayCn)}>
+                                <span class="row-label">${isSmall() ? '应纳税额' : '销项税额 − 进项税额'}</span>
+                                <span class="row-detail">${dual(isSmall() ? '应纳税额（不得抵扣进项税额）' : '销项税额 − 进项税额', vatPayNum)}</span>
+                                <span class="row-value sub-val">${fmtMoney(payVat)}</span>
+                            </div>
+                            <div class="row-item row-total"${tipAttr('实缴增值税按本期应交增值税，假设于当期缴纳。进项大于销项时本期实缴为 0。')}>
+                                <span class="row-label">实缴增值税合计</span>
+                                <span class="row-detail">${dual(isSmall() ? '应纳税额' : '销项税额 − 进项税额', fmtFig(payVat))}</span>
+                                <span class="row-value total-tax">−${fmtMoney(payVat)}</span>
+                            </div>
+                        </div>
+                        <div class="block-tax">
+                            <div class="block-label"${tipAttr('现金缴纳的税金及附加，假设与利润表税金及附加同额并于当期缴纳。不含增值税，不含企业所得税。')}>⬇ 实缴税金及附加</div>
+                            <div class="row-item sub-row"${tipAttr('附加税费 = 实缴增值税 × 附加税费率，含城市维护建设税、教育费附加、地方教育附加。')}>
+                                <span class="row-label">附加税费</span>
+                                <span class="row-detail">${dual('实缴增值税 × 附加税费率', surNum)}</span>
+                                <span class="row-value sub-val">${fmtMoney(sur)}</span>
+                            </div>
+                            <div class="row-item sub-row"${tipAttr('印花税列入税金及附加。= 勾选项目计税依据合计 × 印花税率。居间合同不征。')}>
+                                <span class="row-label">印花税</span>
+                                <span class="row-detail">${dual('计税依据 × 印花税率', stampNum)}</span>
+                                <span class="row-value sub-val">${fmtMoney(stamp)}</span>
+                            </div>
+                            <div class="row-item row-total"${tipAttr('实缴税金及附加 = 附加税费 ＋ 印花税。本单假设与利润表同额并于当期缴纳。')}>
+                                <span class="row-label">实缴税金及附加合计</span>
+                                <span class="row-detail">${dual('附加税费 ＋ 印花税', taxAddNum)}</span>
+                                <span class="row-value total-tax">−${fmtMoney(taxAdd)}</span>
+                            </div>
+                        </div>
+                        ${rebateOn ? `
+                        <div class="block-tax" data-rebate>
+                            <div class="block-label"${tipAttr('先交后返：当期先按票面税款全额缴纳，奖补在约定周期后到账。本栏列示返款前后的现金')}>🔁 增值税先交后返</div>
+                            <div class="row-item sub-row"${tipAttr('当期先缴税费合计 = 实缴增值税 ＋ 实缴税金及附加（所得税另列）')}>
+                                <span class="row-label">当期先缴税费合计</span>
+                                <span class="row-detail">${dual('实缴增值税 ＋ 附加税费 ＋ 印花税', `${fmtFig(payVat)} ＋ ${fmtFig(sur)} ＋ ${fmtFig(stamp)}`)}</span>
+                                <span class="row-value sub-val">−${fmtMoney(preTaxCashOut)}</span>
+                            </div>
+                            <div class="row-item sub-row"${tipAttr('返款前现金余缺 = 含税收入合计 − 含税支出合计 − 当期先缴税费合计。为负表示客户回款付完成本后不够交税，需先自行垫付，待奖补到账后收回')}>
+                                <span class="row-label">返款前现金余缺</span>
+                                <span class="row-detail">${dual(preRebateCash < 0 ? `<span class="is-warn">需先垫付 ${fmtMoney(Math.abs(preRebateCash))} 元${rebateMonths > 0 ? `，预计 ${rebateMonths} 个月后返款` : ''}</span>` : '回款足以缴纳当期税款', `${fmtFig(totals.cashRev)} − ${fmtFig(totals.cashCost)} − ${fmtFig(preTaxCashOut)}`)}</span>
+                                <span class="row-value sub-val ${preRebateCash < 0 ? 'is-neg' : 'is-pos'}">${preRebateCash >= 0 ? '+' : '−'}${fmtMoney(Math.abs(preRebateCash))}</span>
+                            </div>
+                            <div class="row-item sub-row"${tipAttr('财政奖补返款 = 增值税奖补（以实缴增值税为上限）＋ 附加税费返还（选择同返时）')}>
+                                <span class="row-label">财政奖补返款</span>
+                                <span class="row-detail">${dual(rebateSur > 0 ? '增值税奖补 ＋ 附加税费返还' : '营业收入 × 奖补比例，封顶实缴增值税', rebateSur > 0 ? `${fmtFig(rebateVat)} ＋ ${fmtFig(rebateSur)}` : `${fmtFig(rebateVat)}`)}</span>
+                                <span class="row-value sub-val is-pos">+${fmtMoney(rebateTotal)}</span>
+                            </div>
+                        </div>` : ''}
+                        <div class="block-tax">
+                            <div class="block-label"${tipAttr('现金缴纳的企业所得税。本单假设与利润表所得税费用同额并于当期缴纳，不并入税金及附加。')}>⬇ 实缴所得税</div>
+                            <div class="row-item sub-row"${tipAttr(incCn)}>
+                                <span class="row-label">企业所得税</span>
+                                <span class="row-detail">${dual('应纳税所得额 × 企业所得税率', incNum)}</span>
+                                <span class="row-value sub-val">${fmtMoney(incTax)}</span>
+                            </div>
+                            <div class="row-item row-total"${tipAttr('实缴所得税合计 = 企业所得税。本单假设于当期缴纳；应纳税所得额为负时为 0。')}>
+                                <span class="row-label">实缴所得税合计</span>
+                                <span class="row-detail">${dual('企业所得税', fmtFig(incTax))}</span>
+                                <span class="row-value total-tax">−${fmtMoney(incTax)}</span>
+                            </div>
+                        </div>
+                        <div class="block-result">
+                            <div class="block-label"${tipAttr('现金净流量应与右侧净利润勾稽一致。')}>📊 结果</div>
+                            <div class="row-item sub-row"${tipAttr('含税收支净额 = 含税收入合计 − 含税支出合计（尚未扣税）')}>
+                                <span class="row-label">含税收支净额</span>
+                                <span class="row-detail">${dual('含税收入合计 − 含税支出合计', cashMarginNum)}</span>
+                                <span class="row-value sub-val">${cashMargin>=0?'+':''}${fmtMoney(cashMargin)}</span>
+                            </div>
+                            <div class="row-item row-total" style="border-bottom: none;"${tipAttr(rebateOn ? '最终现金净流量 = 含税收支净额 − 当期先缴税费合计 ＋ 财政奖补返款 − 实缴所得税。应与右侧净利润一致。' : '现金净流量 = 含税收支净额 − 实缴增值税 − 实缴税金及附加 − 实缴所得税。应与右侧净利润一致。')}>
+                                <span class="row-label">${rebateOn ? '① 最终现金净流量' : '① 现金净流量'}</span>
+                                <span class="row-detail">${dual(rebateOn ? '含税收支净额 − 当期先缴税费 ＋ 财政奖补返款 − 实缴所得税' : '含税收支净额 − 实缴增值税 − 实缴税金及附加 − 实缴所得税', cashProfitNum)}</span>
+                                <span class="row-value big ${netProfit>=0?'green':'negative'}">${netProfit>=0?'+':''}${fmtMoney(netProfit)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel panel-tax">
+                        <div class="panel-title"${tipAttr('按会计准则列示：收入、成本用不含税金额；税金及附加与所得税费用分列；增值税不进利润表。')}>🧾 利润表 <span class="badge">不含税口径</span></div>
+                        <div class="block-positive">
+                            <div class="block-label"${tipAttr('确认的营业收入。开票：含税销售额 ÷（1＋销项税率或征收率），分母是税率不是税额；不开票：等于实收。')}>⬆ 营业收入</div>
+                            ${totals.revExclHtml}
+                            <div class="row-item row-total"${tipAttr('营业收入合计 = 各项营业收入相加')}>
+                                <span class="row-label">营业收入合计</span>
+                                <span class="row-detail">${dual('各项营业收入相加', revExclNum)}</span>
+                                <span class="row-value positive">${fmtMoney(totals.revExcl)}</span>
+                            </div>
+                        </div>
+                        <div class="block-negative">
+                            <div class="block-label"${tipAttr('专用发票、代扣按不含税金额；普通发票、无票按价税合计；本单未抵完进项计入营业成本。')}>⬇ 营业成本</div>
+                            ${totals.costExclHtml}
+                            <div class="row-item row-total"${tipAttr('营业成本合计 = 各项营业成本相加')}>
+                                <span class="row-label">营业成本合计</span><span class="row-detail">${dual('各项营业成本相加', costExclNum)}</span><span class="row-value negative">−${fmtMoney(totals.costExcl)}</span>
+                            </div>
+                        </div>
+                        <div class="block-tax">
+                            <div class="block-label"${tipAttr('税金及附加含城市维护建设税、教育费附加、地方教育附加及印花税。增值税是价外税，不进利润表。')}>⬇ 税金及附加</div>
+                            <div class="row-item sub-row"${tipAttr('附加税费 = 应交增值税 × 附加税费率，含城市维护建设税、教育费附加、地方教育附加。')}>
+                                <span class="row-label">附加税费</span>
+                                <span class="row-detail">${dual('应交增值税 × 附加税费率', surNum)}</span>
+                                <span class="row-value sub-val">${fmtMoney(sur)}</span>
+                            </div>
+                            <div class="row-item sub-row"${tipAttr('印花税列入税金及附加。= 勾选项目计税依据合计 × 印花税率。居间合同不征。')}>
+                                <span class="row-label">印花税</span>
+                                <span class="row-detail">${dual('计税依据 × 印花税率', stampNum)}</span>
+                                <span class="row-value sub-val">${fmtMoney(stamp)}</span>
+                            </div>
+                            <div class="row-item row-total"${tipAttr('税金及附加 = 附加税费 ＋ 印花税。不含增值税，不含所得税费用。')}>
+                                <span class="row-label">税金及附加合计</span>
+                                <span class="row-detail">${dual('附加税费 ＋ 印花税', taxAddNum)}</span>
+                                <span class="row-value total-tax">−${fmtMoney(taxAdd)}</span>
+                            </div>
+                        </div>
+                        <div class="block-tax">
+                            <div class="block-label"${tipAttr('所得税费用为计提的企业所得税，单独列示，不并入税金及附加。')}>⬇ 所得税费用</div>
+                            <div class="row-item sub-row"${tipAttr(incCn)}>
+                                <span class="row-label">企业所得税</span>
+                                <span class="row-detail">${dual('应纳税所得额 × 企业所得税率', incNum)}</span>
+                                <span class="row-value sub-val">${fmtMoney(incTax)}</span>
+                            </div>
+                            <div class="row-item row-total"${tipAttr('所得税费用合计 = 企业所得税。应纳税所得额为负时为 0。')}>
+                                <span class="row-label">所得税费用合计</span>
+                                <span class="row-detail">${dual('企业所得税', fmtFig(incTax))}</span>
+                                <span class="row-value total-tax">−${fmtMoney(incTax)}</span>
+                            </div>
+                        </div>
+                        <div class="block-result">
+                            <div class="block-label"${tipAttr('先算利润总额，再减所得税费用得到净利润。应与左侧现金净流量勾稽一致。')}>📊 结果</div>
+                            ${rebateOn ? `
+                            <div class="row-item sub-row"${tipAttr('财政奖补收益 = 增值税奖补 ＋ 附加税费返还。奖补到账后计入收益，在利润总额前加回')}>
+                                <span class="row-label">＋ 财政奖补收益</span>
+                                <span class="row-detail">${dual('增值税奖补 ＋ 附加税费返还', `${fmtFig(rebateVat)} ＋ ${fmtFig(rebateSur)} ＝ ${fmtFig(rebateTotal)}`)}</span>
+                                <span class="row-value sub-val is-pos">+${fmtMoney(rebateTotal)}</span>
+                            </div>` : ''}
+                            <div class="row-item sub-row"${tipAttr(rebateOn ? '利润总额 = 营业收入合计 − 营业成本合计 − 税金及附加 ＋ 财政奖补收益。本单无期间费用、营业外收支。' : '利润总额 = 营业收入合计 − 营业成本合计 − 税金及附加。本单无期间费用、营业外收支。')}>
+                                <span class="row-label">利润总额</span>
+                                <span class="row-detail">${dual(rebateOn ? '营业收入合计 − 营业成本合计 − 税金及附加 ＋ 财政奖补收益' : '营业收入合计 − 营业成本合计 − 税金及附加', profitBeforeTaxNum)}</span>
+                                <span class="row-value sub-val">${profitBeforeTax>=0?'+':''}${fmtMoney(profitBeforeTax)}</span>
+                            </div>
+                            <div class="row-item row-total" style="border-bottom: none;"${tipAttr('净利润 = 利润总额 − 所得税费用。应与左侧现金净流量一致。增值税已从收入成本中剔除，不在本式出现。')}>
+                                <span class="row-label">${rebateOn ? '② 净利润（含奖补）' : '② 净利润'}</span>
+                                <span class="row-detail">${dual('利润总额 − 所得税费用', pnlProfitNum)}</span>
+                                <span class="row-value big ${f2Profit>=0?'green':'negative'}">${f2Profit>=0?'+':''}${fmtMoney(f2Profit)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="result-area"${tipAttr('勾稽关系：现金净流量 = 净利润。左边扣实缴增值税（假设当期缴纳），右边收入成本已剔除增值税，两边结果应一致。')}>
+                    <div class="result-item">
+                        <span class="label">✅ 交叉验证</span>
+                        <span class="number ${netProfit>=0?'green':'red'}">${fmtMoney(netProfit)}</span>
+                        <span style="color:#2a4f77; font-weight:500;">= ${fmtMoney(f2Profit)}</span>
+                        <span class="check-mark ${Math.abs(netProfit - f2Profit)<0.01 ? 'success':'error'}">${Math.abs(netProfit - f2Profit)<0.01 ? '✔ 现金净流量与净利润一致':'❌ 两项金额不一致'}</span>
+                    </div>
+                </div>
+                <div class="footnote">
+                    <span data-tip="开票为含税销售额，不开票为实收">📌 含税收入 ${fmtMoney(totals.cashRev)}</span>
+                    <span data-tip="营业收入 = 含税销售额 ÷（1＋销项税率或征收率），分母是税率不是税额；不开票时等于实收">📌 营业收入 ${fmtMoney(totals.revExcl)}</span>
+                    <span data-tip="成本付现：开票为含税支出，代扣为还原后的含税支出">📌 含税支出 ${fmtMoney(totals.cashCost)}</span>
+                    <span data-tip="专用发票、代扣按不含税金额；普通发票、无票按含税支出；本单未抵完进项计入营业成本">📌 营业成本 ${fmtMoney(totals.costExcl)}</span>
+                    <span data-tip="假设本期计提均于当期缴纳：实缴增值税 ＋ 实缴税金及附加 ＋ 实缴所得税">📌 税费合计 ${fmtMoney(totalTax)}</span>
+                    <span data-tip="增值税税负 = 应交增值税 ÷ 营业收入。税务风险分析常用此口径。有奖补时括号内为返款后的净税负口径">📊 增值税税负 ${vatBurden}${vatBurden === '—' ? '' : '%'}${rebateOn && vatBurden !== '—' ? `（返后 ${((taxR.netVat / totals.revExcl) * 100).toFixed(2)}%）` : ''}</span>
+                    <span data-tip="实际税负 = 税费合计 ÷ 营业收入。分母不用含税收入，否则会低估税负">📊 实际税负 ${realBurden}${realBurden === '—' ? '' : '%'}</span>
+                </div>
+            </div>`;
+        document.getElementById('reportView').innerHTML = reportHtml;
+    }
+
+    let tipTimer = null;
+    let tipAnchor = null;
+    let tipXY = { x: 0, y: 0 };
+
+    function hideAppTip() {
+        let el = document.getElementById('appTip');
+        if (el) el.style.opacity = '0';
+        tipAnchor = null;
+        if (tipTimer) { clearTimeout(tipTimer); tipTimer = null; }
+    }
+
+    function placeAppTip(el) {
+        let tw = el.offsetWidth;
+        let th = el.offsetHeight;
+        let left = tipXY.x + 14;
+        let top = tipXY.y - th - 12;
+        if (top < 8) top = tipXY.y + 16;
+        if (left + tw > window.innerWidth - 8) left = tipXY.x - tw - 14;
+        if (left < 8) left = 8;
+        // 侧栏内元素的提示气泡不越过侧栏右边界，避免遮住右侧报表标题
+        let sb = tipAnchor ? tipAnchor.closest('#sidebar') : null;
+        if (sb) {
+            let sr = sb.getBoundingClientRect();
+            left = Math.max(sr.left + 6, Math.min(left, sr.right - tw - 6));
+        }
+        if (top + th > window.innerHeight - 8) top = Math.max(8, window.innerHeight - th - 8);
+        el.style.left = left + 'px';
+        el.style.top = top + 'px';
+    }
+
+    function showAppTip(anchor, e) {
+        let text = anchor.getAttribute('data-tip');
+        if (!text) return;
+        if (e) {
+            tipXY.x = e.clientX;
+            tipXY.y = e.clientY;
+        }
+        if (tipTimer) { clearTimeout(tipTimer); tipTimer = null; }
+        tipAnchor = anchor;
+        let el = document.getElementById('appTip');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'appTip';
+            document.body.appendChild(el);
+        }
+        el.textContent = text;
+        el.style.opacity = '1';
+        el.style.left = '-999px';
+        el.style.top = '0';
+        requestAnimationFrame(function () { placeAppTip(el); });
+        tipTimer = setTimeout(hideAppTip, 5000);
+    }
+
+    document.addEventListener('click', function (e) {
+        if (!window.matchMedia('(hover: none), (max-width: 900px)').matches) return;
+        let t = e.target.closest('.tax-chip[data-tip], .gs-item[data-tip], .footnote [data-tip], .panel [data-tip], .result-area[data-tip]');
+        if (!t) return;
+        if (e.target.closest('input, button')) return;
+        showAppTip(t, e);
+    });
+    document.addEventListener('mouseover', function (e) {
+        let t = e.target.closest('[data-tip]');
+        if (!t || t === tipAnchor) return;
+        showAppTip(t, e);
+    });
+    document.addEventListener('mousemove', function (e) {
+        tipXY.x = e.clientX;
+        tipXY.y = e.clientY;
+        if (!tipAnchor) return;
+        if (e.target.closest('[data-tip]') !== tipAnchor) return;
+        let el = document.getElementById('appTip');
+        if (el && el.style.opacity !== '0') placeAppTip(el);
+    });
+    document.addEventListener('mouseout', function (e) {
+        let t = e.target.closest('[data-tip]');
+        if (!t || t !== tipAnchor) return;
+        if (e.relatedTarget && t.contains(e.relatedTarget)) return;
+        hideAppTip();
+    });
+    document.addEventListener('scroll', hideAppTip, true);
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeGuide();
+            closeBreakeven();
+            closeQuotePoints();
+        }
+    });
+
+    applyPolicyDefaults();
+    applyTaxpayerUi();
+    buildForms();
+    render();
+</script>
+</body>
+</html>

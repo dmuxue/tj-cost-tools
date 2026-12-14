@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>网络货运成本点位</title>
+    <!-- version: 2026.12.08-qa6 (回滚：cb.html.bak-20261208-qa6) -->
+    <style>
+        :root {
+            --bg: #f4f6f8;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --line: #e5e7eb;
+            --line-strong: #d1d5db;
+            --text: #111827;
+            --text-2: #4b5563;
+            --text-3: #6b7280;
+            --brand: #2563eb;
+            --brand-soft: #eff6ff;
+            --ok: #059669;
+            --ok-soft: #ecfdf5;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --warn: #d97706;
+            --warn-soft: #fffbeb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px 16px 40px;
+        }
+        .card {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: var(--surface);
+            border-radius: 20px;
+            box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.06);
+            border: 1px solid var(--line);
+            padding: 24px 26px 28px;
+            min-width: 0;
+            overflow-x: hidden;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 14px;
+            gap: 8px;
+        }
+        .card-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+        }
+        .order-badge {
+            background: var(--surface-soft);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            color: var(--text-2);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            border: 1px solid var(--line);
+        }
+        .tag {
+            background: var(--surface);
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-weight: 500;
+            border: 1px solid var(--line);
+        }
+        .strip-head {
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            margin: 6px 0 10px;
+            letter-spacing: 0.2px;
+        }
+        .form-group {
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 16px;
+            background: var(--surface-soft);
+            min-width: 0;
+            overflow: hidden;
+        }
+        .form-group-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            letter-spacing: 0.2px;
+            color: #1d4ed8;
+        }
+        .form-group-title .sub { font-size: 12px; font-weight: 500; color: #94a3b8; }
+        .grid-settings {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            column-gap: 12px;
+            row-gap: 10px;
+            align-items: center;
+        }
+        .gs-item {
+            display: grid;
+            grid-template-columns: 7.2em max-content;
+            align-items: center;
+            column-gap: 8px;
+            min-width: 0;
+        }
+        .gs-label { font-size: 12px; color: var(--text); font-weight: 600; min-width: 0; line-height: 1.3; }
+        .gs-ctl { display: flex; align-items: center; gap: 4px; }
+        .gs-ctl input[type="number"] {
+            width: 72px;
+            padding: 6px 8px;
+            border: 1px solid var(--line-strong);
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--text);
+            background: var(--surface);
+            font-variant-numeric: tabular-nums;
+        }
+        .gs-ctl input:focus {
+            outline: none;
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .pct-mark { font-size: 13px; font-weight: 600; color: var(--text-3); min-width: 16px; }
+        .highlight-linked { background-color: var(--ok-soft) !important; border-color: #a7f3d0 !important; color: #047857 !important; }
+        .tone-qty { background: #eff6ff !important; border-color: #bfdbfe !important; color: #1d4ed8 !important; }
+        .tone-sur { background: #fffbeb !important; border-color: #fde68a !important; color: #b45309 !important; }
+        .tone-inc { background: #f5f3ff !important; border-color: #ddd6fe !important; color: #6d28d9 !important; }
+        .tone-stamp { background: #fff1f2 !important; border-color: #fecdd3 !important; color: #be123c !important; }
+        .tone-cost { background: var(--danger-soft) !important; border-color: #fecaca !important; color: #b91c1c !important; }
+        .policy-note { margin-top: 10px; font-size: 11px; line-height: 1.65; color: #94a3b8; }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+        .tax-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .tax-strip.concl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .tax-chip {
+            background: var(--warn-soft);
+            border: 1px solid #fde68a;
+            border-radius: 14px;
+            padding: 12px 14px;
+            min-width: 0;
+            flex: 1 1 140px;
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: inherit;
+            cursor: default;
+            font: inherit;
+            text-align: left;
+            transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+        }
+        button.tax-chip { cursor: pointer; }
+        .tax-chip.muted { background: #f8fafc; border-color: #e5e7eb; }
+        .tax-chip .k { font-size: 14px; color: #78350f; font-weight: 700; line-height: 1.45; }
+        .tax-chip.base .k { color: #047857; }
+        .tax-chip .now {
+            display: inline-block;
+            margin-top: 6px;
+            align-self: flex-start;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--ok);
+            background: #d1fae5;
+            border: 1px solid #a7f3d0;
+            border-radius: 999px;
+            padding: 1px 8px;
+        }
+        .tax-chip .d-num {
+            font-size: 12px;
+            color: var(--text-2);
+            font-weight: 500;
+            margin-top: 6px;
+            line-height: 1.5;
+            font-variant-numeric: tabular-nums;
+        }
+        .tax-chip .v {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--warn);
+            font-variant-numeric: tabular-nums;
+            margin-top: auto;
+            padding-top: 10px;
+            text-align: right;
+        }
+        .tax-chip.base .v { color: var(--ok); }
+
+        /* 结论卡：未选中全灰，选中恢复绿色 */
+        .tax-strip.concl .tax-chip { min-height: 148px; min-width: 0; overflow: hidden; }
+        .tax-strip.concl .k { font-size: 13px; overflow-wrap: break-word; word-break: break-word; }
+        .tax-strip.concl .tax-chip.muted {
+            background: #f8fafc;
+            border-color: #e5e7eb;
+            box-shadow: none;
+        }
+        .tax-strip.concl .tax-chip.muted .k,
+        .tax-strip.concl .tax-chip.muted .d-num,
+        .tax-strip.concl .tax-chip.muted .v,
+        .tax-strip.concl .tax-chip.muted .now {
+            color: #9ca3af;
+            font-weight: 500;
+        }
+        .tax-strip.concl .tax-chip.muted .k { font-weight: 600; }
+        .tax-strip.concl .tax-chip.muted .v { font-size: 20px; font-weight: 600; }
+        .tax-strip.concl .tax-chip.muted .now {
+            background: #f3f4f6;
+            border-color: #e5e7eb;
+        }
+        .tax-strip.concl .tax-chip.muted:hover {
+            background: #f1f5f9;
+            border-color: #d1d5db;
+        }
+        .tax-strip.concl .tax-chip.base {
+            background: var(--ok-soft);
+            border-color: #6ee7b7;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14), 0 8px 18px rgba(5, 150, 105, 0.08);
+        }
+        .tax-strip.concl .tax-chip.base .k { color: #047857; font-weight: 700; }
+        .tax-strip.concl .tax-chip.base .d-num { color: #059669; }
+        .tax-strip.concl .tax-chip.base .v { color: #047857; font-size: 22px; font-weight: 800; }
+        .tax-strip.concl .tax-chip.base .now {
+            color: var(--ok);
+            background: #d1fae5;
+            border-color: #a7f3d0;
+            font-weight: 700;
+        }
+
+        .split-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 0 0 8px; min-width: 0; }
+        .panel {
+            background: #fff;
+            border-radius: 16px;
+            padding: 16px 16px 18px;
+            border: 1px solid var(--line);
+            min-width: 0;
+            box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+        }
+        .panel-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 10px;
+        }
+        .panel-cash .panel-title { color: #1e3a8a; }
+        .panel-tax .panel-title { color: #92400e; }
+        .badge {
+            font-size: 12px;
+            background: var(--surface);
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-weight: 500;
+            color: var(--text-2);
+            border: 1px solid var(--line);
+        }
+        .panel-assume { font-size: 11px; color: #94a3b8; line-height: 1.55; margin: -2px 0 10px; }
+        .panel-assume.warn { color: #b45309; background: var(--warn-soft); border: 1px solid #fde68a; border-radius: 8px; padding: 6px 8px; }
+        .panel-assume.bad { color: #b91c1c; background: var(--danger-soft); border: 1px solid #fecaca; border-radius: 8px; padding: 6px 8px; }
+
+        .block-positive { background: var(--ok-soft); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; border-left: 3px solid var(--ok); }
+        .block-positive .block-label { font-size: 15px; font-weight: 700; color: #047857; margin-bottom: 4px; }
+        .block-tax { background: var(--warn-soft); border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; border-left: 3px solid var(--warn); }
+        .block-tax .block-label { font-size: 15px; font-weight: 700; color: #b45309; margin-bottom: 4px; }
+        .block-result { background: var(--brand-soft); border-radius: 12px; padding: 10px 14px; border-left: 3px solid var(--brand); margin-top: 8px; }
+        .block-result .block-label { font-size: 15px; font-weight: 700; color: #1d4ed8; margin-bottom: 4px; }
+
+        .row-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            font-size: 13.5px;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            gap: 8px;
+            min-width: 0;
+        }
+        .row-item:last-of-type { border-bottom: none; }
+        .row-label { color: var(--text-2); flex: 0 1 7.5em; min-width: 0; }
+        .row-detail {
+            color: var(--text-3);
+            font-size: 12px;
+            flex: 1 1 auto;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1px;
+            line-height: 1.4;
+            min-width: 0;
+        }
+        .f-cn { color: var(--text-3); font-size: 12px; text-align: center; max-width: 100%; word-break: keep-all; }
+        .f-num { color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+        .row-value {
+            font-variant-numeric: tabular-nums;
+            flex: 0 0 auto;
+            min-width: 72px;
+            text-align: right;
+            color: var(--text-2);
+        }
+        .row-total .row-label { font-weight: 600; color: var(--text); }
+        .row-total .row-value { font-weight: 700; font-size: 15px; }
+        .row-value.green { color: var(--ok); }
+        .row-value.big { font-size: 17px; font-weight: 700; }
+        .row-value.tax, .row-total .row-value.tax { color: #b45309 !important; }
+
+        .scene { display: none; margin-top: 10px; }
+        .scene.on { display: block; }
+        .sec {
+            margin: 22px 0 10px;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            color: var(--text);
+        }
+        .sec .n {
+            width: 26px; height: 26px; border-radius: 999px;
+            background: #ecfdf5; border: 1px solid #a7f3d0;
+            font-size: 13px; font-weight: 700; color: #047857;
+            display: inline-flex; align-items: center; justify-content: center;
+            flex: 0 0 auto;
+        }
+        .footnote {
+            margin-top: 16px;
+            font-size: 13px;
+            color: var(--text-3);
+            background: var(--surface-soft);
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+            justify-content: space-between;
+        }
+        .footnote span { flex: 1 1 0; min-width: 180px; text-align: center; color: var(--text-2); }
+        @media (max-width: 800px) {
+            .grid-settings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; }
+            .tax-strip.concl { grid-template-columns: 1fr 1fr; }
+            .split-panel { grid-template-columns: 1fr; }
+            .card { padding: 18px 14px; }
+            .row-item { flex-wrap: wrap; }
+            .row-detail { flex: 1 1 100%; order: 3; align-items: flex-start; text-align: left; }
+            .row-value { margin-left: auto; }
+            .gs-ctl input[type="number"] { font-size: 16px; }
+        }
+        @media (max-width: 520px) {
+            .grid-settings { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="card-header">
+        <h1>网络货运成本点位</h1>
+        <div class="order-badge">
+            一般纳税人
+            <span class="tag" id="tagVat"></span>
+            <span class="tag" id="tagRebate"></span>
+            <span class="tag" id="tagSurcharge"></span>
+            <span class="tag" id="tagCit"></span>
+            <span class="tag" id="tagAssess"></span>
+            <span class="tag" id="tagStamp"></span>
+        </div>
+    </div>
+
+    <div class="form-group" id="paramGroup">
+        <div class="form-group-title">
+            <span>测算条件</span>
+            <span class="sub">现金保本，不是利润 · 所得税税点 <b id="citPointView"></b></span>
+        </div>
+        <div class="grid-settings">
+            <div class="gs-item">
+                <span class="gs-label">附加税率</span>
+                <div class="gs-ctl"><input class="tone-sur" id="pSurcharge" type="number" min="0" step="0.01" value="6"><span class="pct-mark">%</span></div>
+            </div>
+            <div class="gs-item">
+                <span class="gs-label">核定所得率</span>
+                <div class="gs-ctl"><input class="tone-inc" id="pAssess" type="number" min="0" step="0.1" value="10"><span class="pct-mark">%</span></div>
+            </div>
+            <div class="gs-item">
+                <span class="gs-label">所得税率</span>
+                <div class="gs-ctl"><input class="tone-inc" id="pCit" type="number" min="0" step="0.1" value="5"><span class="pct-mark">%</span></div>
+            </div>
+            <div class="gs-item">
+                <span class="gs-label">印花税率</span>
+                <div class="gs-ctl"><input class="tone-stamp" id="pStamp" type="number" min="0" step="0.001" value="0.03"><span class="pct-mark">%</span></div>
+            </div>
+            <div class="gs-item">
+                <span class="gs-label">销项税率</span>
+                <div class="gs-ctl"><input class="highlight-linked" id="pVat" type="number" min="0" step="0.01" value="9"><span class="pct-mark">%</span></div>
+            </div>
+            <div class="gs-item">
+                <span class="gs-label">增值税奖补</span>
+                <div class="gs-ctl"><input class="tone-qty" id="pRebate" type="number" min="0" step="0.01" value="3"><span class="pct-mark">%</span></div>
+            </div>
+            <div class="gs-item">
+                <span class="gs-label">进项税率</span>
+                <div class="gs-ctl"><input class="tone-qty" id="pInRate" type="number" min="0" step="0.01" value="1"><span class="pct-mark">%</span></div>
+            </div>
+            <div class="gs-item">
+                <span class="gs-label">司机运费</span>
+                <div class="gs-ctl"><input class="tone-cost" id="pWage" type="number" min="0" step="0.01" value="100"><span class="pct-mark">元</span></div>
+            </div>
+        </div>
+        <div class="policy-note">附加按应交增值税计；奖补只冲增值税现金、不冲附加、且不超过应交增值税；应交增值税不足抵扣时不为负。有司机进项专票时，司机运费为价税合计。印花税仅计单边收入合同（不含成本端承运合同印花）。</div>
+    </div>
+
+    <div class="strip-head">结论 · 四套现金保本点位 · 按档位排列 · 点击卡片查看拆项</div>
+    <div class="tax-strip concl" id="conclStrip">
+        <button type="button" class="tax-chip muted" data-scene="s2">
+            <div class="k" id="title-s2">条件：司机专票进项抵扣+查账征收</div>
+            <div class="d-num" id="pay-s2"></div>
+            <div class="v" id="k-s2"></div>
+        </button>
+        <button type="button" class="tax-chip muted" data-scene="s1">
+            <div class="k" id="title-s1">条件：司机专票进项抵扣+税务核定征收</div>
+            <span class="now" id="assess-s1"></span>
+            <div class="d-num" id="pay-s1"></div>
+            <div class="v" id="k-s1"></div>
+        </button>
+        <button type="button" class="tax-chip muted" data-scene="s4">
+            <div class="k" id="title-s4">条件：无司机进项抵扣+查账征收（需普票列支）</div>
+            <div class="d-num" id="pay-s4"></div>
+            <div class="v" id="k-s4"></div>
+        </button>
+        <button type="button" class="tax-chip base" data-scene="s3">
+            <div class="k" id="title-s3">条件：无司机进项抵扣+税务核定征收</div>
+            <span class="now" id="assess-s3"></span>
+            <div class="d-num" id="pay-s3"></div>
+            <div class="v" id="k-s3"></div>
+        </button>
+    </div>
+
+
+    <div class="scene" id="s2"></div>
+    <div class="scene" id="s1"></div>
+    <div class="scene" id="s4"></div>
+    <div class="scene on" id="s3"></div>
+
+    <div class="footnote">
+        <span>奖补只冲增值税现金，附加仍按应交增值税算</span>
+        <span>专票进项降增值税和附加；普票只解决所得税列支</span>
+        <span id="footNow"></span>
+    </div>
+</div>
+<script>
+(function () {
+    var currentId = 's3';
+    var SCENES = { s1: {}, s2: {}, s3: {}, s4: {} };
+
+    function num(id) {
+        var v = parseFloat(document.getElementById(id).value);
+        return isFinite(v) && v >= 0 ? v : 0;
+    }
+    function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+    function effRebateOf(p) { return Math.min(p.rebate, p.vat); }
+    function fmtMoney(n) { return round2(n).toFixed(2); }
+    function fmtPct(rate) {
+        var p = rate * 100;
+        var s = String(Math.round(p * 1000) / 1000);
+        if (s.indexOf('.') === -1) return s + '%';
+        return s.replace(/0+$/, '').replace(/\.$/, '') + '%';
+    }
+    function setText(id, t) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = t;
+    }
+    function row(label, cn, numText, val, extraClass, valClass) {
+        extraClass = extraClass || '';
+        valClass = valClass || '';
+        return '<div class="row-item' + extraClass + '"><span class="row-label">' + label +
+            '</span><span class="row-detail"><span class="f-cn">' + cn + '</span><span class="f-num">' + numText +
+            '</span></span><span class="row-value ' + valClass + '">' + val + '</span></div>';
+    }
+    function note(text, cls) {
+        return text ? '<p class="panel-assume ' + (cls || '') + '">' + text + '</p>' : '';
+    }
+
+    function readParams() {
+        var assess = num('pAssess') / 100;
+        var cit = num('pCit') / 100;
+        return {
+            surcharge: num('pSurcharge') / 100,
+            assess: assess,
+            cit: cit,
+            citPoint: assess * cit,
+            stamp: num('pStamp') / 100,
+            vat: num('pVat') / 100,
+            rebate: num('pRebate') / 100,
+            inRate: num('pInRate') / 100,
+            wage: num('pWage')
+        };
+    }
+
+    /* 无司机进项：税负 r 对着营业收入，保本税率 k = r / (1 + 销项 − r) */
+    function noInput(p, useCit) {
+        var citPoint = useCit ? p.citPoint : 0;
+        var addOn = p.vat * p.surcharge;
+        /* 奖补不超过销项税额（无进项时应交增值税 = 销项） */
+        var effRebate = Math.min(p.rebate, p.vat);
+        var r = p.vat + addOn + p.stamp - effRebate + citPoint;
+        var den = 1 + p.vat - r;
+        var k = den > 0 ? r / den : 0;
+        var P = round2(p.wage * (1 + k));
+        var excl = P / (1 + p.vat);
+        var tax = round2(r * excl);
+        return {
+            useCit: useCit, r: r, addOn: addOn, citPoint: citPoint, effRebate: effRebate,
+            k: den > 0 ? k : 0, P: P,
+            tax: tax, check: round2(P - p.wage - tax),
+            warn: p.rebate > p.vat ? '奖补 ' + fmtPct(p.rebate) + ' 超过销项税率 ' + fmtPct(p.vat) + '，超出部分不兑现，按 ' + fmtPct(effRebate) + ' 计算。' : '',
+            bad: den <= 0 ? '分母 1 ＋ 销项税率 − 税负 ≤ 0，保本点位无解，请核对参数。' : ''
+        };
+    }
+
+    /* 有司机进项：按现金打平逐项代入 */
+    function withInput(p, useCit) {
+        var citPoint = useCit ? p.citPoint : 0;
+        var alpha = 1 + p.vat;
+        var inVatRaw = p.wage / (1 + p.inRate) * p.inRate;
+        var beta = p.vat - effRebateOf(p) + p.vat * p.surcharge + p.stamp + citPoint;
+        var denom = 1 - beta / alpha;
+        /* 给定收款 P，按分项四舍五入拆出全部税费；应交增值税不足抵扣封底为 0 */
+        function split(P) {
+            var excl = round2(P / alpha);
+            var outVat = round2(P - excl);
+            var inVat = round2(inVatRaw);
+            var vatPay = round2(Math.max(0, outVat - inVat));
+            /* 奖补不超过实际缴纳的增值税 */
+            var rebateAmt = round2(Math.min(vatPay, excl * p.rebate));
+            var vatNet = round2(vatPay - rebateAmt);
+            var addAmt = round2(vatPay * p.surcharge);
+            var stampAmt = round2(excl * p.stamp);
+            var citAmt = round2(excl * citPoint);
+            var taxSum = round2(vatNet + addAmt + stampAmt + citAmt);
+            return { excl: excl, outVat: outVat, inVat: inVat, vatPay: vatPay,
+                rebateAmt: rebateAmt, vatNet: vatNet, addAmt: addAmt,
+                stampAmt: stampAmt, citAmt: citAmt, taxSum: taxSum };
+        }
+        /* 不动点迭代：P = 司机运费 + 税费(P)，直到 P 不再变化或出现循环，
+           保证拆项表与收款自洽；出现 0.01 幅度循环时取「不少收」的一侧 */
+        var P = round2(denom > 0 ? (p.wage - inVatRaw * (1 + p.surcharge)) / denom : p.wage);
+        var P0 = P, r = split(P), i, seen = {}, cands = [], best = null, j;
+        for (i = 0; i < 30; i++) {
+            seen[String(P)] = true;
+            cands.push({ P: P, r: r });
+            var Pn = round2(p.wage + r.taxSum);
+            if (Pn === P || seen[String(Pn)]) break;
+            P = Pn;
+            r = split(P);
+        }
+        if (Pn !== P) {
+            /* 循环：在所有候选里选「收款 − 司机 − 税费 ≥ 0 且最小」的那个（现金不亏） */
+            for (j = 0; j < cands.length; j++) {
+                var c = cands[j], ck = round2(c.P - p.wage - c.r.taxSum);
+                if (ck < 0) continue;
+                if (!best || c.P < best.P) best = c;
+            }
+            if (!best) best = cands[0];
+            P = best.P; r = best.r;
+        }
+        r.useCit = useCit; r.P = P; r.P0 = P0; r.k = p.wage > 0 ? P / p.wage - 1 : 0;
+        r.check = round2(P - p.wage - r.taxSum);
+        r.bad = denom <= 0 ? '公式分母 ≤ 0，已改用逐项迭代求解；请核对参数。' : '';
+        /* 奖补被应交增值税封顶时单独给黄色提示（此时税费合计不会为负） */
+        r.warn = (p.rebate > 0 && round2(r.excl * p.rebate) > r.vatPay + 0.005)
+            ? '奖补 ' + fmtPct(p.rebate) + ' 未足额兑现：应交增值税仅 ' + fmtMoney(r.vatPay) + '，奖补按应交增值税封顶为 ' + fmtMoney(r.rebateAmt) + '（原应得 ' + fmtMoney(r.excl * p.rebate) + '）。'
+            : '';
+        return r;
+    }
+
+    function renderNoInput(d, p, n, title, hintLeft, hintRight) {
+        var badge = '<span class="badge">' + (p.wage > 0 ? fmtPct(d.k) + ' / ' + fmtMoney(d.P) : '—') + '</span>';
+        if (d.useCit) badge = '<span class="badge">核定 ' + fmtPct(p.assess) + '</span> ' + badge;
+        var citCn = d.useCit ? '核定所得率 × 所得税率' : '查账征收 · 利润为 0';
+        var citNum = d.useCit ? fmtPct(p.assess) + ' × ' + fmtPct(p.cit) : '0';
+        var rCn = '税负 ＝ 增值税 ＋（销项税率 × 附加税率）＋ 印花税率 － 奖补（不超过销项税率）＋ 所得税税点';
+        var rNum = fmtPct(p.vat) + ' ＋（' + fmtPct(p.vat) + ' × ' + fmtPct(p.surcharge) + '）＋ ' + fmtPct(p.stamp) + ' － ' + fmtPct(d.effRebate) + ' ＋ ' + (d.useCit ? '（' + fmtPct(p.assess) + ' × ' + fmtPct(p.cit) + '）' : '0');
+        return '<div class="sec"><span class="n">' + n + '</span> ' + title + ' ' + badge + '</div>' +
+            '<div class="split-panel">' +
+            '<div class="panel panel-tax"><div class="panel-title">税费拆项 <span class="badge">占营业收入</span></div>' +
+            note(hintLeft) + note(d.warn, 'warn') + note(d.bad, 'bad') +
+            '<div class="block-tax"><div class="block-label">税负</div>' +
+            row('增值税', '销项税率', fmtPct(p.vat), fmtPct(p.vat)) +
+            row('附加', '销项税率 × 附加税率', fmtPct(p.vat) + ' × ' + fmtPct(p.surcharge), fmtPct(d.addOn)) +
+            row('印花', '印花税率（仅计单边收入合同）', fmtPct(p.stamp), fmtPct(p.stamp)) +
+            row('奖补', '只冲增值税，不冲附加，不超过销项税率', '− ' + fmtPct(d.effRebate), d.effRebate > 0 ? '−' + fmtPct(d.effRebate) : '0') +
+            row('所得税税点', citCn, citNum, d.useCit ? fmtPct(d.citPoint) : '0') +
+            row('税负', rCn, rNum, fmtPct(d.r), ' row-total', 'tax') +
+            '</div></div>' +
+            '<div class="panel panel-cash"><div class="panel-title">含税报价 <span class="badge">现金保本</span></div>' +
+            note(hintRight, 'warn') + note(d.warn, 'warn') + note(d.bad, 'bad') +
+            '<div class="block-positive"><div class="block-label">保本税率与向货主收款</div>' +
+            row('税负', rCn, rNum, fmtPct(d.r), '', 'tax') +
+            row('保本税率', '保本税率 ＝ 税负 ÷（1 ＋ 销项税率 － 税负）', fmtPct(d.r) + ' ÷（1 ＋ ' + fmtPct(p.vat) + ' － ' + fmtPct(d.r) + '）', p.wage > 0 ? fmtPct(d.k) : '—', '', 'big green') +
+            row('向货主收款 ≈', '向货主收款 ≈ 司机运费 ×（1 ＋ 保本税率）', p.wage > 0 ? fmtMoney(p.wage) + ' ×（1 ＋ ' + fmtPct(d.k) + '）' : '司机运费为 0，不计算', p.wage > 0 ? fmtMoney(d.P) : '—', ' row-total', 'big green') +
+            '</div>' +
+            '<div class="block-result"><div class="block-label">验算现金</div>' +
+            row('收款 − 司机 − 税费', '向货主收款 − 司机运费 − 税负 × 营业收入', fmtMoney(d.P) + ' − ' + fmtMoney(p.wage) + ' − ' + fmtMoney(d.tax), Math.abs(d.check) < 0.005 ? '0.00' : fmtMoney(d.check), '', Math.abs(d.check) < 0.005 ? 'big green' : 'tax') +
+            '</div></div></div>';
+    }
+
+    function renderWithInput(d, p, n, title, hintLeft, hintRight, badgeText) {
+        var citCn = d.useCit ? '营业收入 × 核定所得率 × 所得税率' : '查账征收 · 成本有普票列支且利润为 0';
+        var citNum = d.useCit ? fmtMoney(d.excl) + ' × ' + fmtPct(p.assess) + ' × ' + fmtPct(p.cit) : '0';
+        var badge = '<span class="badge">' + (p.wage > 0 ? fmtPct(d.k) + ' / ' + fmtMoney(d.P) : '—') + '</span>';
+        if (d.useCit) badge = '<span class="badge">核定 ' + fmtPct(p.assess) + '</span> ' + badge;
+        return '<div class="sec"><span class="n">' + n + '</span> ' + title + ' ' + badge + '</div>' +
+            '<div class="split-panel">' +
+            '<div class="panel panel-tax"><div class="panel-title">税费拆项 <span class="badge">' + badgeText + '</span></div>' +
+            note(hintLeft) + note(d.warn, 'warn') + note(d.bad, 'bad') +
+            '<div class="block-tax"><div class="block-label">税费</div>' +
+            row('营业收入', '向货主收款 ÷（1 + 销项税率）', fmtMoney(d.P) + ' ÷（1 + ' + fmtPct(p.vat) + '）', fmtMoney(d.excl)) +
+            row('销项', '营业收入 × 销项税率', fmtMoney(d.excl) + ' × ' + fmtPct(p.vat), fmtMoney(d.outVat)) +
+            row('进项', '司机运费 ÷（1 + 进项税率）× 进项税率', fmtMoney(p.wage) + ' ÷（1 + ' + fmtPct(p.inRate) + '）× ' + fmtPct(p.inRate), fmtMoney(d.inVat)) +
+            row('应交增值税', 'max(0, 销项 − 进项)', 'max(0, ' + fmtMoney(d.outVat) + ' − ' + fmtMoney(d.inVat) + ')', fmtMoney(d.vatPay)) +
+            row('奖补', '不超过应交增值税：min(应交增值税, 营业收入 × 奖补率)', 'min(' + fmtMoney(d.vatPay) + ', ' + fmtMoney(d.excl) + ' × ' + fmtPct(p.rebate) + ')', fmtMoney(d.rebateAmt)) +
+            row('增值税净额', '应交增值税 − 奖补', fmtMoney(d.vatPay) + ' − ' + fmtMoney(d.rebateAmt), fmtMoney(d.vatNet)) +
+            row('附加', '应交增值税 × 附加税率', fmtMoney(d.vatPay) + ' × ' + fmtPct(p.surcharge), fmtMoney(d.addAmt)) +
+            row('印花', '营业收入 × 印花税率（仅计单边收入合同）', fmtMoney(d.excl) + ' × ' + fmtPct(p.stamp), fmtMoney(d.stampAmt)) +
+            row('企业所得税', citCn, citNum, fmtMoney(d.citAmt)) +
+            row('税费合计', '增值税净额 ＋ 附加 ＋ 印花 ＋ 企业所得税（分项四舍五入）', fmtMoney(d.vatNet) + ' ＋ ' + fmtMoney(d.addAmt) + ' ＋ ' + fmtMoney(d.stampAmt) + ' ＋ ' + fmtMoney(d.citAmt), fmtMoney(d.taxSum), ' row-total', 'tax') +
+            row('闭式公式解', '仅参考：假设进项可全额抵扣、不做分项舍入时的解；相差几分钱属分项四舍五入，相差明显说明应交增值税已封底为 0 或奖补未足额兑现', '（司机运费 − 进项 ×（1 ＋ 附加税率））÷（1 − 税负系数 ÷（1 ＋ 销项税率））', fmtMoney(d.P0)) +
+            '</div></div>' +
+            '<div class="panel panel-cash"><div class="panel-title">含税报价 <span class="badge">现金保本</span></div>' +
+            note(hintRight, 'warn') + note(d.warn, 'warn') + note(d.bad, 'bad') +
+            '<div class="block-positive"><div class="block-label">保本税率与向货主收款</div>' +
+            row('保本税率', '保本税率 ＝（向货主收款 ÷ 司机运费）－ 1', p.wage > 0 ? '（' + fmtMoney(d.P) + ' ÷ ' + fmtMoney(p.wage) + '）－ 1' : '司机运费为 0，不计算', p.wage > 0 ? fmtPct(d.k) : '—', '', 'big green') +
+            row('向货主收款', '向货主收款 ＝ 司机运费 ＋ 现金税费（打平）', p.wage > 0 ? fmtMoney(p.wage) + ' ＋ ' + fmtMoney(d.taxSum) : '司机运费为 0，不计算', p.wage > 0 ? fmtMoney(d.P) : '—', ' row-total', 'big green') +
+            '</div>' +
+            '<div class="block-result"><div class="block-label">验算现金</div>' +
+            row('收款 − 司机 − 税费', '向货主收款 − 司机运费 − 现金税费', fmtMoney(d.P) + ' − ' + fmtMoney(p.wage) + ' − ' + fmtMoney(d.taxSum), fmtMoney(d.check), '', Math.abs(d.check) < 0.005 ? 'big green' : 'tax') +
+            '</div></div></div>';
+    }
+
+    function renderScene(id) {
+        var s = SCENES[id], p = s.p, d = s.d;
+        if (id === 's1') {
+            document.getElementById('s1').innerHTML = renderWithInput(d, p, '2', s.title,
+                '进项按司机运费 ' + fmtMoney(p.wage) + ' 的 ' + fmtPct(p.inRate) + ' 专票计算，不能套税负公式，按现金打平逐项代入。',
+                '普票不能抵进项，不能用这一档。',
+                '购买方必须是平台');
+        } else if (id === 's2') {
+            document.getElementById('s2').innerHTML = renderWithInput(d, p, '1', s.title,
+                '查账征收：司机运费需凭普票/合规凭证税前列支，保本利润为 0 时所得税为 0；其余按 ' + fmtMoney(d.P) + ' 代入。',
+                '司机提供购买方为平台的 ' + fmtPct(p.inRate) + ' 专票，且运费可税前列支，才能用这一档；无任何票据时不可用此档。',
+                '所得税 = 0（有票列支）');
+        } else if (id === 's3') {
+            document.getElementById('s3').innerHTML = renderNoInput(d, p, '4', s.title,
+                '无司机进项时：税负＝增值税＋销项税率×附加税率＋印花税率−奖补＋所得税税点；保本税率＝税负÷（1＋销项税率−税负）。',
+                '税负 ' + fmtPct(d.r) + ' 对着营业收入；保本税率 ' + fmtPct(d.k) + ' 对着含税收款。分母不同，不是算错。');
+        } else if (id === 's4') {
+            document.getElementById('s4').innerHTML = renderNoInput(d, p, '3', s.title,
+                '查账征收：司机运费需凭普票/合规凭证税前列支，且保本利润为 0，所得税税点才为 0。税负＝增值税＋销项税率×附加税率＋印花税率−奖补；保本税率＝税负÷（1＋销项税率−税负）。',
+                '司机彻底无票时不可用此档：运费不得税前扣除，须按收入全额补缴企业所得税。');
+        }
+    }
+
+    function recalc() {
+        var y = window.scrollY;
+        var p = readParams();
+        setText('citPointView', fmtPct(p.citPoint));
+        setText('tagVat', '销项 ' + fmtPct(p.vat));
+        setText('tagRebate', '奖补 ' + fmtPct(p.rebate));
+        setText('tagSurcharge', '附加 ' + fmtPct(p.surcharge));
+        setText('tagCit', '所得税 ' + fmtPct(p.cit));
+        setText('tagAssess', '税务核定征收 ' + fmtPct(p.assess));
+        setText('tagStamp', '印花 ' + fmtPct(p.stamp));
+
+        var assessLabel = fmtPct(p.assess);
+        var inLabel = fmtPct(p.inRate);
+        var t1 = '条件：司机' + inLabel + '专票进项抵扣+税务核定征收';
+        var t2 = '条件：司机' + inLabel + '专票进项抵扣+查账征收';
+        var t3 = '条件：无司机进项抵扣+税务核定征收';
+        var t4 = '条件：无司机进项抵扣+查账征收（需普票列支）';
+        SCENES.s2 = { d: withInput(p, false), p: p, title: t2 };
+        SCENES.s1 = { d: withInput(p, true), p: p, title: t1 };
+        SCENES.s4 = { d: noInput(p, false), p: p, title: t4 };
+        SCENES.s3 = { d: noInput(p, true), p: p, title: t3 };
+
+        setText('title-s1', t1);
+        setText('title-s2', t2);
+        setText('title-s3', t3);
+        setText('title-s4', t4);
+        setText('assess-s1', '核定 ' + assessLabel);
+        setText('assess-s3', '核定 ' + assessLabel);
+        ['s1', 's2', 's4', 's3'].forEach(function (id) {
+            setText('pay-' + id, p.wage > 0 ? '向货主收款 ' + fmtMoney(SCENES[id].d.P) : '向货主收款 —');
+            setText('k-' + id, p.wage > 0 ? fmtPct(SCENES[id].d.k) : '—');
+        });
+
+        renderScene('s1');
+        renderScene('s2');
+        renderScene('s3');
+        renderScene('s4');
+        updateFoot();
+        window.scrollTo(0, y);
+    }
+
+    function updateFoot() {
+        var s = SCENES[currentId];
+        if (!s) return;
+        var now = new Date();
+        var dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        setText('footNow', '当前档（' + s.title.replace(/^条件：/, '') + '）' + (s.p.wage > 0 ? '保本：' + fmtPct(s.d.k) + ' / ' + fmtMoney(s.d.P) + ' 元' : '司机运费为 0，不计算') + ' · ' + dateStr);
+    }
+
+    function showScene(id) {
+        currentId = id;
+        document.querySelectorAll('#conclStrip [data-scene]').forEach(function (chip) {
+            var on = chip.getAttribute('data-scene') === id;
+            chip.classList.toggle('base', on);
+            chip.classList.toggle('muted', !on);
+        });
+        document.querySelectorAll('.scene').forEach(function (scene) {
+            scene.classList.toggle('on', scene.id === id);
+        });
+        updateFoot();
+    }
+
+    document.querySelectorAll('#conclStrip [data-scene]').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            showScene(chip.getAttribute('data-scene'));
+        });
+    });
+    document.querySelectorAll('#paramGroup input').forEach(function (inp) {
+        inp.addEventListener('input', recalc);
+        inp.addEventListener('change', recalc);
+    });
+    recalc();
+})();
+</script>
+</body>
+</html>
